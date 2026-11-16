@@ -254,12 +254,14 @@
       <div id="shf-acc-role"></div>
     </div>
     <div class="shf-modal-body acc-pane" data-acc-pane="security" hidden>
+      <form autocomplete="off" onsubmit="event.preventDefault();" style="display:contents;">
       <div class="acc-section"><i class="fas fa-key"></i> Change password</div>
       <div class="acc-note" id="shf-acc-pw-hint" hidden><i class="fab fa-google"></i> You sign in with Google. Set a password here if you also want to sign in with your email.</div>
       <label class="shf-field" id="shf-acc-pw-cur-wrap"><span>Current Password</span><input type="password" id="shf-acc-pw-cur" autocomplete="current-password" /></label>
       <label class="shf-field"><span>New Password</span><input type="password" id="shf-acc-pw-new" autocomplete="new-password" placeholder="At least 8 characters" /></label>
       <label class="shf-field"><span>Confirm New Password</span><input type="password" id="shf-acc-pw-conf" autocomplete="new-password" /></label>
       <button type="button" class="btn btn-primary acc-inline-btn" id="shf-acc-pw-save">Update Password</button>
+      </form>
       <div class="acc-section" style="margin-top:.4rem;"><i class="fas fa-shield-halved"></i> Recovery security question</div>
       <div class="acc-note" id="shf-acc-secq-current">Loading your current question…</div>
       <label class="shf-field"><span>Question</span><select id="shf-acc-secq">
