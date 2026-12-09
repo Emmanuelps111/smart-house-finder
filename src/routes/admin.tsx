@@ -9,7 +9,7 @@ import {
   Table, TableHeader, TableBody, TableHead, TableRow, TableCell,
 } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { House, UserRound, Phone, BrushCleaning, Moon, Trash2 } from "lucide-react";
+import { House, UserRound, Phone, BrushCleaning, Moon, Sun, Trash2, ArrowLeft, ExternalLink, ShieldCheck, LayoutDashboard, ShieldAlert, Building2, UserCheck, Users, Mail, BedDouble, Briefcase, MessageSquareQuote, Megaphone, Clock3, CheckCircle2, XCircle, CalendarCheck, GraduationCap, Search, Eye, Check, X, Send } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { deleteUserAccount } from "@/lib/admin-user.functions";
@@ -143,6 +143,23 @@ function AdminPage() {
   const deleteUserFn = useServerFn(deleteUserAccount);
   const listEmailsFn = useServerFn(listUserEmails);
   const [emails, setEmails] = useState<Record<string, string>>({});
+  const [rejectTarget, setRejectTarget] = useState<{ id: string; name: string } | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+  const [propSearch, setPropSearch] = useState("");
+  const [userSearch, setUserSearch] = useState("");
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const isDark = localStorage.getItem("shf-theme") === "dark";
+    setDark(isDark);
+    document.documentElement.classList.toggle("dark", isDark);
+  }, []);
+  const toggleTheme = () => {
+    const next = !dark;
+    setDark(next);
+    localStorage.setItem("shf-theme", next ? "dark" : "light");
+    document.documentElement.classList.toggle("dark", next);
+    document.documentElement.setAttribute("data-theme", next ? "dark" : "light");
+  };
   const confirmDeleteUser = async () => {
     if (!userToDelete) return;
     setDeletingUser(true);
@@ -386,11 +403,17 @@ function AdminPage() {
       <header className="sticky top-0 z-40 border-b border-border bg-background/75 backdrop-blur-xl backdrop-saturate-150">
         <div className="mx-auto max-w-6xl px-6 h-14 flex items-center justify-between gap-3">
           <a href="/home.html" className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition active:scale-95">
-            ← Home
+            <ArrowLeft className="size-4" aria-hidden="true" /> Home
           </a>
-          <a href="/listings.html" className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-sm font-medium shadow-sm hover:-translate-y-0.5 hover:shadow-md transition active:scale-95">
-            View Listings →
-          </a>
+          <div className="flex items-center gap-2">
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand/10 px-3 py-1 text-xs font-semibold text-brand"><ShieldCheck className="size-3.5" aria-hidden="true" /> MakaziLink Staff</span>
+            <button type="button" onClick={toggleTheme} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} className="grid h-9 w-9 place-items-center rounded-full border border-border bg-card text-foreground shadow-sm transition hover:-translate-y-0.5 hover:shadow-md active:scale-95">
+              {dark ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
+            </button>
+            <a href="/listings.html" className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-sm font-medium shadow-sm hover:-translate-y-0.5 hover:shadow-md transition active:scale-95">
+              View Listings <ExternalLink className="size-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </header>
       <section className="mx-auto max-w-6xl px-6 pt-10 pb-2">
@@ -403,26 +426,26 @@ function AdminPage() {
       <main className="mx-auto max-w-6xl px-6 py-8">
         <Tabs defaultValue="overview">
           <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-full border border-border bg-muted/60 p-1 backdrop-blur [scrollbar-width:none]">
-            <TabsTrigger value="overview" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">Overview</TabsTrigger>
-            <TabsTrigger value="moderation" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">Moderation{pendingCount > 0 && <Badge variant="secondary" className="ml-2 h-5 min-w-5 justify-center rounded-full bg-amber-500/15 px-1.5 text-[11px] text-amber-700 dark:text-amber-300">{pendingCount}</Badge>}</TabsTrigger>
-            <TabsTrigger value="all" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">All properties</TabsTrigger>
-            <TabsTrigger value="verifications" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+            <TabsTrigger value="overview" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm gap-1.5"><LayoutDashboard className="size-4" aria-hidden="true" />Overview</TabsTrigger>
+            <TabsTrigger value="moderation" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm gap-1.5"><ShieldAlert className="size-4" aria-hidden="true" />Moderation{pendingCount > 0 && <Badge variant="secondary" className="ml-2 h-5 min-w-5 justify-center rounded-full bg-amber-500/15 px-1.5 text-[11px] text-amber-700 dark:text-amber-300">{pendingCount}</Badge>}</TabsTrigger>
+            <TabsTrigger value="all" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm gap-1.5"><Building2 className="size-4" aria-hidden="true" />All properties</TabsTrigger>
+            <TabsTrigger value="verifications" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm gap-1.5"><UserCheck className="size-4" aria-hidden="true" />
               Verifications{pendingVerifications.length > 0 && <Badge variant="secondary" className="ml-2 h-5 min-w-5 justify-center rounded-full bg-amber-500/15 px-1.5 text-[11px] text-amber-700 dark:text-amber-300">{pendingVerifications.length}</Badge>}
             </TabsTrigger>
-            <TabsTrigger value="users" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">Users</TabsTrigger>
-            <TabsTrigger value="messages" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+            <TabsTrigger value="users" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm gap-1.5"><Users className="size-4" aria-hidden="true" />Users</TabsTrigger>
+            <TabsTrigger value="messages" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm gap-1.5"><Mail className="size-4" aria-hidden="true" />
               Messages{messages.filter(m => m.status === 'new').length > 0 && <Badge variant="secondary" className="ml-2 h-5 min-w-5 justify-center rounded-full bg-amber-500/15 px-1.5 text-[11px] text-amber-700 dark:text-amber-300">{messages.filter(m => m.status === 'new').length}</Badge>}
             </TabsTrigger>
-            <TabsTrigger value="roommates" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+            <TabsTrigger value="roommates" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm gap-1.5"><BedDouble className="size-4" aria-hidden="true" />
               Roommates{roommates.filter(r => r.status === 'searching').length > 0 && <Badge variant="secondary" className="ml-2 h-5 min-w-5 justify-center rounded-full bg-amber-500/15 px-1.5 text-[11px] text-amber-700 dark:text-amber-300">{roommates.filter(r => r.status === 'searching').length}</Badge>}
             </TabsTrigger>
-            <TabsTrigger value="agencies" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+            <TabsTrigger value="agencies" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm gap-1.5"><Briefcase className="size-4" aria-hidden="true" />
               Agencies{pendingAgencies.length > 0 && <Badge variant="secondary" className="ml-2 h-5 min-w-5 justify-center rounded-full bg-amber-500/15 px-1.5 text-[11px] text-amber-700 dark:text-amber-300">{pendingAgencies.length}</Badge>}
             </TabsTrigger>
-            <TabsTrigger value="testimonials" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+            <TabsTrigger value="testimonials" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm gap-1.5"><MessageSquareQuote className="size-4" aria-hidden="true" />
               Testimonials{testimonials.filter(t => !t.is_approved).length > 0 && <Badge variant="secondary" className="ml-2 h-5 min-w-5 justify-center rounded-full bg-amber-500/15 px-1.5 text-[11px] text-amber-700 dark:text-amber-300">{testimonials.filter(t => !t.is_approved).length}</Badge>}
             </TabsTrigger>
-            <TabsTrigger value="announce" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm">📣 Announce</TabsTrigger>
+            <TabsTrigger value="announce" className="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground transition active:scale-95 hover:text-foreground data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm gap-1.5"><Megaphone className="size-4" aria-hidden="true" />Announce</TabsTrigger>
           </TabsList>
 
 
@@ -431,12 +454,12 @@ function AdminPage() {
           <TabsContent value="overview" className="mt-6">
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <StatCard label="Total properties" value={allProperties.length} icon="🏠" />
-              <StatCard label="Pending" value={pendingCount} icon="⏳" tone="amber" />
-              <StatCard label="Approved" value={approvedCount} icon="✓" tone="emerald" />
-              <StatCard label="Rejected" value={rejectedCount} icon="✕" tone="red" />
-              <StatCard label="Users" value={profiles.length} icon="👥" />
-              <StatCard label="Bookings" value={bookingsCount} icon="📅" />
+              <StatCard label="Total properties" value={allProperties.length} icon={<Building2 className="size-4" aria-hidden="true" />} />
+              <StatCard label="Pending" value={pendingCount} icon={<Clock3 className="size-4" aria-hidden="true" />} tone="amber" />
+              <StatCard label="Approved" value={approvedCount} icon={<CheckCircle2 className="size-4" aria-hidden="true" />} tone="emerald" />
+              <StatCard label="Rejected" value={rejectedCount} icon={<XCircle className="size-4" aria-hidden="true" />} tone="red" />
+              <StatCard label="Users" value={profiles.length} icon={<Users className="size-4" aria-hidden="true" />} />
+              <StatCard label="Bookings" value={bookingsCount} icon={<CalendarCheck className="size-4" aria-hidden="true" />} />
             </div>
           </TabsContent>
 
@@ -445,7 +468,8 @@ function AdminPage() {
           </TabsContent>
 
           <TabsContent value="all" className="mt-6">
-            <PropertyTable items={allProperties} onOpen={openProperty} />
+            <SearchBar value={propSearch} onChange={setPropSearch} placeholder="Search by title, city or address…" />
+            <PropertyTable items={allProperties.filter((p) => { const q = propSearch.trim().toLowerCase(); return !q || [p.title, p.city, p.address].some((v) => (v ?? "").toLowerCase().includes(q)); })} onOpen={openProperty} />
           </TabsContent>
 
           <TabsContent value="verifications" className="mt-6">
@@ -465,9 +489,9 @@ function AdminPage() {
                           <div className="flex-1 text-sm">
                             <div className="font-semibold text-foreground">{u.full_name ?? "—"} <Badge className="ml-2 bg-amber-500 hover:bg-amber-600">{roles}</Badge></div>
                             <div className="text-xs text-muted-foreground mt-1">
-                              {u.phone && <>📞 {u.phone} · </>}{u.national_id && <>NID: <span className="font-mono">{u.national_id}</span></>}
+                              {u.phone && <span className="inline-flex items-center gap-1"><Phone className="size-3" aria-hidden="true" />{u.phone} · </span>}{u.national_id && <>NID: <span className="font-mono">{u.national_id}</span></>}
                             </div>
-                            {u.university && <div className="text-xs mt-1">🎓 {u.university} · Reg #: {u.student_reg_no}</div>}
+                            {u.university && <div className="text-xs mt-1 flex items-center gap-1"><GraduationCap className="size-3.5 text-brand" aria-hidden="true" />{u.university} · Reg #: {u.student_reg_no}</div>}
                             {ocr && (
                               <div className="text-xs mt-1 text-muted-foreground">
                                 OCR ({u.ocr_attempts ?? 0} attempts) confidence: <strong>{ocr.confidence ?? "?"}%</strong>. Detected: {ocr.detected_name ?? "?"} / {ocr.detected_nid ?? "?"}
@@ -478,8 +502,7 @@ function AdminPage() {
                             <Button size="sm" variant="outline" className="rounded-full active:scale-95" onClick={() => setSelectedUser(u)}>Review</Button>
                             <Button size="sm" className="rounded-full bg-brand text-white hover:bg-brand/90 active:scale-95" onClick={() => setVerification(u.id, "approved")}>Approve</Button>
                             <Button size="sm" variant="destructive" className="rounded-full active:scale-95" onClick={() => {
-                              const reason = window.prompt("Reason for rejection (optional):") ?? "";
-                              setVerification(u.id, "rejected", reason);
+                              setRejectReason(""); setRejectTarget({ id: u.id, name: u.full_name ?? "this user" });
                             }}>Reject</Button>
                           </div>
                         </div>
@@ -495,11 +518,12 @@ function AdminPage() {
           <TabsContent value="users" className="mt-6">
             <Card className="rounded-[20px] border-border shadow-[0_4px_20px_-4px_rgba(15,23,42,.08)] overflow-hidden"><CardHeader><CardTitle className="text-foreground">All users</CardTitle></CardHeader>
               <CardContent>
+                <SearchBar value={userSearch} onChange={setUserSearch} placeholder="Search by name, email, phone or ID…" />
                 {profiles.length === 0 ? <p className="text-sm text-muted-foreground">No users yet.</p> : (
                   <Table>
                     <TableHeader><TableRow className="bg-muted/50 hover:bg-muted/50"><TableHead>Name</TableHead><TableHead>Email</TableHead><TableHead>Phone</TableHead><TableHead>National ID</TableHead><TableHead>Role</TableHead><TableHead>Joined</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
                     <TableBody>
-                      {profiles.map((u) => {
+                      {profiles.filter((u) => { const q = userSearch.trim().toLowerCase(); return !q || [u.full_name, u.phone, emails[u.id], u.national_id].some((v) => (v ?? "").toLowerCase().includes(q)); }).map((u) => {
                         const roles = rolesByUser[u.id];
                         const roleLabel = displayRoles(roles, u.role);
                         const isCombo = roleLabel.includes("/");
@@ -675,7 +699,7 @@ function AdminPage() {
           <TabsContent value="announce" className="mt-6">
             <Card className="max-w-2xl rounded-[20px] border-border shadow-[0_4px_20px_-4px_rgba(15,23,42,.08)]">
               <CardHeader>
-                <CardTitle className="text-foreground flex items-center gap-2">📣 Send an announcement to all users</CardTitle>
+                <CardTitle className="text-foreground flex items-center gap-2"><Megaphone className="size-5 text-brand" aria-hidden="true" />Send an announcement to all users</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div>
@@ -697,7 +721,7 @@ function AdminPage() {
                     placeholder="/listings.html or /home.html#features" />
                 </div>
                 <Button onClick={sendAnnouncement} disabled={sendingAnnounce} className="rounded-full bg-brand text-white hover:bg-brand/90 active:scale-95">
-                  {sendingAnnounce ? "Sending…" : `📣 Send to ${profiles.length} users`}
+                  {sendingAnnounce ? "Sending…" : <><Send className="size-4" aria-hidden="true" />Send to {profiles.length} users</>}
                 </Button>
                 <p className="text-xs text-muted-foreground">Each user will get a notification in their bell + notifications page.</p>
               </CardContent>
@@ -908,8 +932,7 @@ function AdminPage() {
                   <div className="flex gap-2">
                     <Button size="sm" className="rounded-full bg-brand text-white hover:bg-brand/90 active:scale-95" onClick={() => setVerification(selectedUser.id, "approved")}>Approve</Button>
                     <Button size="sm" variant="destructive" className="rounded-full active:scale-95" onClick={() => {
-                      const reason = window.prompt("Reason for rejection (optional):") ?? "";
-                      setVerification(selectedUser.id, "rejected", reason);
+                      setRejectReason(""); setRejectTarget({ id: selectedUser.id, name: selectedUser.full_name ?? "this user" });
                     }}>Reject</Button>
                   </div>
                 )}
@@ -922,6 +945,23 @@ function AdminPage() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!rejectTarget} onOpenChange={(o) => { if (!o) setRejectTarget(null); }}>
+        <DialogContent className="sm:max-w-md bg-card/90 backdrop-blur-xl border border-border rounded-3xl">
+          <DialogHeader><DialogTitle className="text-foreground flex items-center gap-2"><XCircle className="size-5 text-destructive" aria-hidden="true" />Reject verification</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">Tell <strong className="text-foreground">{rejectTarget?.name}</strong> why their verification was declined (optional).</p>
+          <div className="flex flex-wrap gap-2">
+            {["Blurry ID photo", "Details don't match", "Incomplete documents", "Invalid student ID"].map((t) => (
+              <button key={t} type="button" onClick={() => setRejectReason(t)} className={`rounded-full border px-3 py-1 text-xs font-medium transition active:scale-95 ${rejectReason === t ? "border-brand bg-brand/10 text-brand" : "border-border bg-muted/40 text-muted-foreground hover:text-foreground"}`}>{t}</button>
+            ))}
+          </div>
+          <textarea value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} rows={3} maxLength={300} aria-label="Reason for rejection" placeholder="Write a reason…" className="w-full px-3 py-2 border border-border bg-background text-foreground rounded-xl transition focus:outline-hidden focus:border-brand focus:ring-4 focus:ring-brand/15" />
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" className="rounded-full" onClick={() => setRejectTarget(null)}>Cancel</Button>
+            <Button variant="destructive" className="rounded-full" onClick={() => { if (rejectTarget) setVerification(rejectTarget.id, "rejected", rejectReason.trim()); setRejectTarget(null); }}>Reject</Button>
+          </div>
         </DialogContent>
       </Dialog>
 
@@ -968,10 +1008,10 @@ function PropertyTable({ items, onOpen, showActions, onModerate }: {
               <TableCell><Badge variant={p.status === "approved" ? "default" : p.status === "rejected" ? "destructive" : "secondary"} className={p.status === "approved" ? "rounded-full bg-brand/10 text-brand hover:bg-brand/10" : ""}>{p.status}</Badge></TableCell>
               <TableCell><Badge variant={p.occupancy === "occupied" ? "destructive" : "secondary"}>{p.occupancy}</Badge></TableCell>
               <TableCell className="text-right space-x-2" onClick={(e) => e.stopPropagation()}>
-                <Button size="sm" variant="outline" className="rounded-full active:scale-95" onClick={() => onOpen(p)}>View</Button>
+                <Button size="sm" variant="outline" className="rounded-full active:scale-95" onClick={() => onOpen(p)}><Eye className="size-3.5" aria-hidden="true" />View</Button>
                 {showActions && onModerate && p.status === "pending" && <>
-                  <Button size="sm" className="rounded-full bg-brand text-white hover:bg-brand/90 active:scale-95" onClick={() => onModerate(p.id, "approved")}>Approve</Button>
-                  <Button size="sm" variant="destructive" className="rounded-full active:scale-95" onClick={() => onModerate(p.id, "rejected")}>Reject</Button>
+                  <Button size="sm" className="rounded-full bg-brand text-white hover:bg-brand/90 active:scale-95" onClick={() => onModerate(p.id, "approved")}><Check className="size-3.5" aria-hidden="true" />Approve</Button>
+                  <Button size="sm" variant="destructive" className="rounded-full active:scale-95" onClick={() => onModerate(p.id, "rejected")}><X className="size-3.5" aria-hidden="true" />Reject</Button>
                 </>}
               </TableCell>
             </TableRow>
@@ -982,8 +1022,8 @@ function PropertyTable({ items, onOpen, showActions, onModerate }: {
   );
 }
 
-function StatCard({ label, value, icon, tone = "brand" }: { label: string; value: number; icon: string; tone?: "brand" | "amber" | "emerald" | "red" }) {
-  const tones = { brand: "bg-brand/10 text-brand", amber: "bg-amber-500/15 text-amber-600", emerald: "bg-emerald-500/15 text-emerald-600", red: "bg-red-500/15 text-red-600" };
+function StatCard({ label, value, icon, tone = "brand" }: { label: string; value: number; icon: React.ReactNode; tone?: "brand" | "amber" | "emerald" | "red" }) {
+  const tones = { brand: "bg-brand/10 text-brand", amber: "bg-amber-500/15 text-amber-600 dark:text-amber-300", emerald: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300", red: "bg-red-500/15 text-red-600 dark:text-red-300" };
   return (
     <div className="group rounded-[20px] border border-border bg-card p-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,.08)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-8px_rgba(15,23,42,.15)]">
       <div className="flex items-center justify-between">
@@ -991,6 +1031,16 @@ function StatCard({ label, value, icon, tone = "brand" }: { label: string; value
         <span className={`grid h-9 w-9 place-items-center rounded-full text-base ${tones[tone]}`}>{icon}</span>
       </div>
       <p className="mt-3 text-3xl font-bold tracking-tight text-foreground">{value.toLocaleString()}</p>
+    </div>
+  );
+}
+
+function SearchBar({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+  return (
+    <div className="relative mb-4 max-w-md">
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+      <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder}
+        className="w-full rounded-full border border-border bg-card py-2 pl-10 pr-4 text-sm text-foreground shadow-sm transition focus:outline-hidden focus:border-brand focus:ring-4 focus:ring-brand/15" />
     </div>
   );
 }
