@@ -25,6 +25,7 @@ export type Database = {
           status: Database["public"]["Enums"]["booking_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           check_in: string
           check_out: string
@@ -73,6 +74,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           callback_email: string
           created_at?: string
@@ -106,6 +108,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -175,6 +178,7 @@ export type Database = {
           verification_status: Database["public"]["Enums"]["verification_status"]
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           agency_status?: string
           avatar_url?: string | null
@@ -281,6 +285,7 @@ export type Database = {
           updated_at: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           address: string
           amenities?: string[] | null
@@ -355,6 +360,7 @@ export type Database = {
           reviewer_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -395,6 +401,7 @@ export type Database = {
           student_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: Json | null
@@ -450,6 +457,7 @@ export type Database = {
           user_location: string
           user_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -475,6 +483,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -503,6 +512,7 @@ export type Database = {
           seen: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           contact_phone: string
           created_at?: string
@@ -560,7 +570,7 @@ export type Database = {
     Functions: {
       accept_roommate_connect: { Args: { _sender: string }; Returns: undefined }
       approve_agency: { Args: { _user_id: string }; Returns: undefined }
-      auto_verify_self: { Args: never; Returns: string }
+      auto_verify_self: { Args: Record<PropertyKey, never>; Returns: string }
       check_security_answer: {
         Args: { _answer: string; _email: string }
         Returns: Json
@@ -601,7 +611,7 @@ export type Database = {
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_verified: { Args: { _user_id: string }; Returns: boolean }
       list_pending_agencies: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           email: string
@@ -610,7 +620,10 @@ export type Database = {
           phone: string
         }[]
       }
-      mark_all_notifications_read: { Args: never; Returns: undefined }
+      mark_all_notifications_read: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       match_roommate_requests: {
         Args: { _a: string; _b: string }
         Returns: undefined
