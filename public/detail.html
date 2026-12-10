@@ -224,6 +224,9 @@
             .rm-chip-money{background:color-mix(in oklab,var(--positive) 14%,transparent); color:var(--positive);}
             .rm-habit{display:flex; align-items:center; gap:.4rem; background:var(--bg) !important; border:1px solid var(--border); border-radius:12px !important; padding:.55rem .7rem !important; font-size:.8rem;}
             .rm-habit i{color:var(--primary); width:1rem; text-align:center;}
+            .rm-habits{display:flex !important; flex-wrap:wrap; gap:.45rem;}
+            .rm-habit{border-radius:999px !important; padding:.4rem .8rem !important; white-space:nowrap; word-break:normal; overflow-wrap:normal; flex:0 0 auto;}
+            .rm-summary,.rm-name{overflow-wrap:normal; word-break:normal;}
             .rm-money{display:inline-flex !important; align-items:center; gap:.4rem; border-radius:999px !important; padding:.4rem .85rem !important; background:color-mix(in oklab,var(--positive) 12%,transparent) !important; color:var(--positive) !important; border:1px solid color-mix(in oklab,var(--positive) 35%,transparent) !important;}
             .rm-quote{background:var(--bg) !important; color:var(--text) !important; border-left:3px solid var(--primary); border-radius:12px !important;}
             .rm-quote i{color:var(--primary); opacity:.6; margin-right:.35rem; font-size:.75rem;}
@@ -511,7 +514,8 @@
             `<span class="rm-chip"><i class="fa-solid fa-venus-mars"></i> ${escapeHtml(gender)}</span>`,
             budget ? `<span class="rm-chip rm-chip-money"><i class="fa-solid fa-wallet"></i> ≤ TSh ${budget}</span>` : '',
           ].filter(Boolean).join(' ');
-          const rulesText = /no|non|never/i.test(smoking) ? '<i class="fa-solid fa-ban-smoking"></i><span>Non-smoker</span>' : `<i class="fa-solid fa-wine-glass"></i><span>Smoking: <strong>${smoking}</strong></span>`;
+          const rulesText = /^no smoking/i.test(smoking) ? '<i class="fa-solid fa-ban-smoking"></i><span>No smoking or alcohol</span>' : (/outside/i.test(smoking) ? '<i class="fa-solid fa-wine-glass"></i><span>Smoking outside only</span>' : (/preference/i.test(smoking) ? '<i class="fa-solid fa-wine-glass"></i><span>Relaxed on smoking</span>' : '<i class="fa-solid fa-wine-glass"></i><span>Smoking: ' + smoking + '</span>'));
+          const guestsText = escapeHtml(d.guests || '');
           const prefLabel = /same/i.test(pref) ? (/female/i.test(gender) ? 'female ' : (/male/i.test(gender) ? 'male ' : '')) : '';
           const nNeed = escapeHtml(String(needed));
           const summary = `Looking for ${nNeed} ${prefLabel}roommate${String(needed)==='1'?'':'s'}`;
@@ -539,13 +543,14 @@
                 </div>
               </div>
               <div class="rm-habits">
-                <div class="rm-habit"><i class="fa-solid fa-broom"></i><span><strong>${clean}</strong> cleanliness</span></div>
-                <div class="rm-habit"><i class="fa-solid fa-moon"></i><span><strong>${sleep}</strong> sleeper</span></div>
+                <div class="rm-habit"><i class="fa-solid fa-broom"></i><span>${clean} cleanliness</span></div>
+                <div class="rm-habit"><i class="fa-solid fa-moon"></i><span>${sleep} sleep</span></div>
                 <div class="rm-habit">${rulesText}</div>
+                ${guestsText ? `<div class="rm-habit"><i class="fa-solid fa-door-open"></i><span>${guestsText}</span></div>` : ''}
               </div>
               ${isMe ? '' : matchHtml(d)}
               ${splitHtml(d)}
-              ${budget ? `<div class="rm-money"><i class="fa-solid fa-wallet"></i> Rent contribution limit: Budget: TSh ${budget}</div>` : ''}
+              ${budget ? `<div class="rm-money"><i class="fa-solid fa-wallet"></i> Budget up to TSh ${budget} / month</div>` : ''}
               <div class="rm-quote"><i class="fa-solid fa-quote-left"></i> ${bio}</div>
               <div style="margin-top:.5rem;">${action}</div>
             </div>
@@ -570,7 +575,7 @@
         function openProfileCompletionModal(userId, target, b, existing){
           const overlay = document.createElement('div');
           overlay.style.cssText = 'position:fixed; inset:0; background:rgba(15,23,42,.6); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; z-index:10000; padding:1rem; overflow-y:auto;';
-          const pill = "width:100%; padding:.65rem 1rem; border:1px solid rgba(148,163,184,.6); border-radius:9999px; background:rgba(255,255,255,.85); color:#0f172a; appearance:none; -webkit-appearance:none; box-shadow:inset 0 1px 0 rgba(255,255,255,.5);";
+          const pill = "width:100%; padding:.65rem 1rem; border:1px solid var(--border); border-radius:9999px; background:var(--bg); color:var(--text); appearance:none; -webkit-appearance:none; box-shadow:inset 0 1px 0 rgba(255,255,255,.5);";
           const chipTags = ['Non-smoker','Early bird','Night owl','Quiet','Social','Neat','Studious','Fitness'];
           const existingTags = new Set(existing?.habit_tags || []);
           overlay.innerHTML = `
@@ -749,8 +754,8 @@
             .eq('id', userId).maybeSingle();
           const overlay = document.createElement('div');
           overlay.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; z-index:9999; padding:1rem; overflow-y:auto;';
-          const pillFieldStyle = "width:100%; padding:.6rem 1rem; border:1px solid rgba(148,163,184,.6); border-radius:9999px; background:rgba(255,255,255,.85); color:#0f172a; box-shadow:inset 0 1px 0 rgba(255,255,255,.5); appearance:none; -webkit-appearance:none;";
-          const pillTextareaStyle = "width:100%; padding:.7rem 1rem; border:1px solid rgba(148,163,184,.6); border-radius:20px; background:rgba(255,255,255,.85); color:#0f172a; resize:vertical; font-family:inherit;";
+          const pillFieldStyle = "width:100%; padding:.6rem 1rem; border:1px solid var(--border); border-radius:9999px; background:var(--bg); color:var(--text); box-shadow:inset 0 1px 0 rgba(255,255,255,.5); appearance:none; -webkit-appearance:none;";
+          const pillTextareaStyle = "width:100%; padding:.7rem 1rem; border:1px solid rgba(148,163,184,.6); border-radius:20px; background:var(--bg); color:var(--text); resize:vertical; font-family:inherit;";
           overlay.innerHTML = `
             <div style="background:var(--surface,#fff); border-radius:20px; padding:1.5rem; max-width:520px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,.35); max-height:92vh; overflow-y:auto;">
               <h3 style="margin:0 0 .25rem; display:flex; align-items:center; gap:.5rem;"><span class="rm-ico"><i class="fa-solid fa-user-plus"></i></span> <span data-i18n>Find a Roommate</span></h3>
@@ -820,6 +825,14 @@
                 <option>No Preference</option>
               </select>
 
+              <label style="display:block; font-weight:600; font-size:.85rem; margin-bottom:.35rem;" data-i18n>Visitors &amp; guests</label>
+              <select id="rm_guests" style="${pillFieldStyle} margin-bottom:.85rem;">
+                <option value="">Select…</option>
+                <option>No overnight guests</option>
+                <option>Guests on weekends only</option>
+                <option>Guests welcome</option>
+              </select>
+
               <label style="display:block; font-weight:600; font-size:.85rem; margin-bottom:.35rem;" data-i18n>Cleanliness preference</label>
               <select id="rm_clean" style="${pillFieldStyle} margin-bottom:.85rem;">
                 <option value="">Select…</option>
@@ -858,10 +871,11 @@
             const smoking = overlay.querySelector('#rm_smoking').value;
             const cleanliness = overlay.querySelector('#rm_clean').value;
             const sleep = overlay.querySelector('#rm_sleep').value;
+            const guests = overlay.querySelector('#rm_guests').value;
             const bio = overlay.querySelector('#rm_bio').value.trim();
             const course_major = overlay.querySelector('#rm_course').value.trim();
             const home_campus = overlay.querySelector('#rm_campus').value;
-            if (!name || !phone || !gender || !preferred_gender || !roommates_needed || !max_budget || !smoking || !cleanliness || !sleep || !bio || !course_major || !home_campus){
+            if (!name || !phone || !gender || !preferred_gender || !roommates_needed || !max_budget || !smoking || !cleanliness || !sleep || !guests || !bio || !course_major || !home_campus){
               window.toast.error('Please fill all fields.'); return;
             }
             if (!/^\+?\d[\d\s-]{7,}$/.test(phone)){ window.toast.error('Enter a valid phone number.'); return; }
@@ -874,7 +888,7 @@
             const details = {
               name, gender, preferred_gender, roommates_needed,
               max_budget: Number(max_budget) || null,
-              smoking, cleanliness, sleep, bio,
+              smoking, cleanliness, sleep, guests, bio,
               course_major, home_campus,
               property_title: l.title || null,
               submitted_at: new Date().toISOString(),
