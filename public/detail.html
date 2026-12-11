@@ -93,6 +93,11 @@
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3661788889705570"
      crossorigin="anonymous"></script>
+<style>
+  .ll-block{display:flex;align-items:center;gap:.75rem;text-decoration:none;color:inherit;padding:.65rem .75rem;border-radius:16px;border:1px solid var(--border);background:var(--bg);transition:border-color .2s,box-shadow .2s,transform .15s;}
+  .ll-block:hover{border-color:var(--primary);box-shadow:0 8px 22px -14px var(--primary);transform:translateY(-1px);}
+  .ll-block-av{width:48px;height:48px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,#6366F1,#3B82F6);color:#fff;display:flex;align-items:center;justify-content:center;}
+</style>
 </head>
 <body>
 <div id="header-mount"></div>
@@ -331,8 +336,8 @@
             </button>
             <hr style="border:none; border-top:1px solid var(--border); margin:1.25rem 0;" />
             <h4 style="margin:0 0 .5rem;">Listed by</h4>
-            <a id="landlordBlock" href="javascript:void(0)" style="display:flex; align-items:center; gap:.75rem; text-decoration:none; color:inherit; padding:.5rem; border-radius:10px; transition:background .15s;" onmouseover="this.style.background='rgba(59,130,246,.08)'" onmouseout="this.style.background='transparent'">
-              <div style="width:48px; height:48px; border-radius:50%; background:#e5e7eb; display:flex; align-items:center; justify-content:center;"><i class="fas fa-user" style="color:#9ca3af;"></i></div>
+            <a id="landlordBlock" href="javascript:void(0)" class="ll-block">
+              <div class="ll-block-av"><i class="fa-solid fa-user"></i></div>
               <div>
                 <div style="font-weight:600;">Loading…</div>
                 <div style="font-size:.85rem; color:var(--text-muted);"><i class="fas fa-circle-check" style="color:var(--primary);"></i> Verified Landlord</div>
@@ -403,7 +408,7 @@
           const name = escapeHtml(row.full_name || 'Verified Landlord');
           const av = row.selfie_url
             ? `<img src="${escapeHtml(row.selfie_url)}" alt="${name}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;" />`
-            : `<div style="width:48px; height:48px; border-radius:50%; background:#e5e7eb; display:flex; align-items:center; justify-content:center;"><i class="fas fa-user" style="color:#9ca3af;"></i></div>`;
+            : `<div class="ll-block-av"><i class="fa-solid fa-user"></i></div>`;
           const block = document.getElementById('landlordBlock');
           block.href = `/landlord.html?id=${encodeURIComponent(l.landlord_id)}`;
           const rating = await SHF.getLandlordRating(l.landlord_id);
@@ -418,7 +423,7 @@
       } catch (e) { console.warn('landlord fetch', e); }
     } else {
       document.getElementById('landlordBlock').innerHTML = `
-        <div style="width:48px; height:48px; border-radius:50%; background:#e5e7eb; display:flex; align-items:center; justify-content:center;"><i class="fas fa-user" style="color:#9ca3af;"></i></div>
+        <div class="ll-block-av"><i class="fa-solid fa-user"></i></div>
         <div>
           <div style="font-weight:600;">Verified Landlord</div>
           <div style="font-size:.85rem; color:var(--text-muted);"><i class="fas fa-circle-check" style="color:var(--primary);"></i> ID verified</div>
@@ -1036,7 +1041,7 @@
             const name = escapeHtml(p.full_name || 'User');
             const av = p.selfie_url
               ? `<img src="${escapeHtml(p.selfie_url)}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;" />`
-              : `<div style="width:38px;height:38px;border-radius:50%;background:#e5e7eb;display:flex;align-items:center;justify-content:center;"><i class="fas fa-user" style="color:#9ca3af;"></i></div>`;
+              : `<div class="ll-block-av" style="width:38px;height:38px;"><i class="fa-solid fa-user"></i></div>`;
             const when = new Date(r.created_at).toLocaleDateString();
             const isMine = myUid && r.reviewer_id === myUid;
             return `<div style="border:1px solid var(--border); border-radius:10px; padding:.85rem; background:var(--surface);">

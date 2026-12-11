@@ -19,27 +19,53 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 <link rel="stylesheet" href="/css/styles.css" />
 <style>
-  .ll-wrap { margin-top: var(--header-h); padding: 2rem 0 4rem; }
-  .ll-card { background: var(--surface); border:1px solid var(--border); border-radius:14px; padding:2rem; box-shadow:0 4px 20px -10px rgba(0,0,0,.15); }
-  .ll-head { display:flex; gap:1.25rem; align-items:center; flex-wrap:wrap; }
-  .ll-avatar { width:96px; height:96px; border-radius:50%; object-fit:cover; background:#e5e7eb; }
+  .ll-wrap { margin-top: var(--header-h); padding: 1.5rem 0 4rem; }
+  .ll-crumbs { display:flex; align-items:center; gap:.5rem; font-size:.85rem; color:var(--text-muted); margin-bottom:1rem; flex-wrap:wrap; }
+  .ll-crumbs a { color:var(--text-muted); text-decoration:none; display:inline-flex; align-items:center; gap:.35rem; padding:.35rem .75rem; border-radius:999px; border:1px solid var(--border); background:var(--surface); transition:color .2s, border-color .2s; }
+  .ll-crumbs a:hover { color:var(--primary); border-color:var(--primary); }
+  .ll-crumbs i.sep { font-size:.6rem; opacity:.6; }
+  .ll-card { background:var(--surface); border:1px solid var(--border); border-radius:22px; overflow:hidden; box-shadow:0 18px 40px -24px rgba(15,23,42,.35); }
+  .ll-cover { height:110px; background:radial-gradient(circle at 20% 20%, color-mix(in oklab, var(--primary) 55%, transparent), transparent 60%), linear-gradient(135deg, #1E3A8A, #3B82F6 60%, #06B6D4); }
+  .ll-inner { padding:0 2rem 2rem; }
+  .ll-head { display:flex; gap:1.25rem; align-items:flex-end; flex-wrap:wrap; margin-top:-48px; }
+  .ll-avatar { width:104px; height:104px; border-radius:50%; object-fit:cover; border:4px solid var(--surface); box-shadow:0 8px 20px -8px rgba(0,0,0,.35); background:linear-gradient(135deg,#6366F1,#3B82F6); color:#fff; display:flex; align-items:center; justify-content:center; font:700 2.1rem Poppins,sans-serif; flex-shrink:0; }
   .ll-name { margin:0; font-size:1.6rem; }
-  .ll-stat { display:inline-flex; gap:.35rem; align-items:center; background:#eff6ff; color:#1e40af; padding:.25rem .65rem; border-radius:999px; font-size:.85rem; font-weight:600; }
-  .ll-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.75rem; margin-top:1.5rem; }
-  .ll-action { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; padding:.85rem 1rem; border-radius:10px; font-weight:600; text-decoration:none; color:#fff; transition:transform .15s, opacity .15s; }
-  .ll-action:hover { transform:translateY(-1px); opacity:.92; }
-  .ll-call { background:#2563eb; }
-  .ll-wa { background:#25D366; }
-  .ll-mail { background:#64748b; }
-  .ll-action.disabled { background:#94a3b8; cursor:not-allowed; pointer-events:none; }
-  .ll-section { margin-top:2rem; }
+  .ll-badges { margin-top:.5rem; display:flex; gap:.45rem; flex-wrap:wrap; align-items:center; }
+  .ll-stat { display:inline-flex; gap:.4rem; align-items:center; background:color-mix(in oklab, var(--primary) 12%, transparent); color:var(--primary); padding:.3rem .75rem; border-radius:999px; font-size:.8rem; font-weight:600; white-space:nowrap; }
+  .ll-stat.ok { background:color-mix(in oklab, #10B981 15%, transparent); color:#059669; }
+  .ll-stat.agency { background:color-mix(in oklab, #8B5CF6 15%, transparent); color:#7C3AED; }
+  .ll-stat.star { background:color-mix(in oklab, #F59E0B 15%, transparent); color:#D97706; }
+  [data-theme="dark"] .ll-stat.ok{color:#34D399} [data-theme="dark"] .ll-stat.agency{color:#A78BFA} [data-theme="dark"] .ll-stat.star{color:#FBBF24}
+  .ll-phone { margin-top:.55rem; color:var(--text-muted); font-size:.92rem; display:inline-flex; gap:.45rem; align-items:center; }
+  .ll-actions { display:flex; flex-wrap:wrap; gap:.65rem; margin-top:1.5rem; }
+  .ll-action { flex:1 1 140px; display:inline-flex; align-items:center; justify-content:center; gap:.55rem; padding:.8rem 1.2rem; border-radius:999px; font-weight:600; text-decoration:none; border:1px solid transparent; cursor:pointer; font:600 .95rem Inter,sans-serif; transition:transform .15s, box-shadow .2s, background .2s; }
+  .ll-action:hover { transform:translateY(-2px); }
+  .ll-action:active { transform:scale(.97); }
+  .ll-call { background:var(--primary); color:#fff; box-shadow:0 8px 20px -10px var(--primary); }
+  .ll-wa { background:#25D366; color:#fff; box-shadow:0 8px 20px -10px #25D366; }
+  .ll-share { background:var(--bg); color:var(--text); border-color:var(--border); }
+  .ll-share:hover { border-color:var(--primary); color:var(--primary); }
+  .ll-action.disabled { opacity:.45; cursor:not-allowed; pointer-events:none; box-shadow:none; }
+  .ll-section { margin-top:2.25rem; }
+  .ll-section h3 { margin:0 0 .25rem; display:flex; align-items:center; gap:.55rem; }
+  .ll-ico { width:32px; height:32px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; background:color-mix(in oklab, var(--primary) 12%, transparent); color:var(--primary); font-size:.9rem; }
   .ll-listings { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:1rem; margin-top:1rem; }
-  .ll-list-card { border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--surface); cursor:pointer; transition:transform .15s, box-shadow .15s; }
-  .ll-list-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px -12px rgba(0,0,0,.2); }
-  .ll-list-card img { width:100%; height:140px; object-fit:cover; background:#f1f5f9; }
-  .ll-list-body { padding:.75rem; }
-  .back-link { display:inline-flex; align-items:center; gap:.4rem; margin-bottom:1rem; color:var(--primary); text-decoration:none; font-weight:500; }
-  .back-link:hover { text-decoration:underline; }
+  .ll-list-card { border:1px solid var(--border); border-radius:18px; overflow:hidden; background:var(--surface); cursor:pointer; transition:transform .2s, box-shadow .2s, border-color .2s; }
+  .ll-list-card:hover { transform:translateY(-3px); border-color:color-mix(in oklab, var(--primary) 45%, var(--border)); box-shadow:0 14px 30px -16px color-mix(in oklab, var(--primary) 60%, transparent); }
+  .ll-media { position:relative; }
+  .ll-media img { width:100%; height:150px; object-fit:cover; display:block; background:var(--bg); }
+  .ll-price { position:absolute; left:.6rem; bottom:.6rem; background:rgba(15,23,42,.78); backdrop-filter:blur(6px); color:#fff; padding:.3rem .7rem; border-radius:999px; font-weight:700; font-size:.85rem; }
+  .ll-price small { font-weight:400; opacity:.8; }
+  .ll-list-body { padding:.85rem 1rem 1rem; }
+  .ll-title { font-weight:600; font-size:.98rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ll-meta { display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.55rem; }
+  .ll-meta span { display:inline-flex; gap:.35rem; align-items:center; font-size:.76rem; color:var(--text-muted); background:var(--bg); border:1px solid var(--border); padding:.2rem .55rem; border-radius:999px; white-space:nowrap; }
+  .ll-empty { padding:1.5rem; border:1px dashed var(--border); border-radius:16px; color:var(--text-muted); text-align:center; }
+  .ll-rev { padding:1rem 1.1rem; border:1px solid var(--border); border-radius:16px; background:var(--bg); }
+  .ll-rev-av { width:40px; height:40px; border-radius:50%; object-fit:cover; flex-shrink:0; background:linear-gradient(135deg,#F59E0B,#EF4444); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; }
+  .ll-stars { color:#F59E0B; font-size:.85rem; display:inline-flex; gap:2px; align-items:center; }
+  .ll-stars .off { color:var(--border); }
+  @media (max-width:560px){ .ll-inner{padding:0 1.1rem 1.5rem;} .ll-head{flex-direction:column; align-items:flex-start;} .ll-name{font-size:1.35rem;} }
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3661788889705570"
      crossorigin="anonymous"></script>
@@ -49,7 +75,7 @@
 
 <div class="ll-wrap">
   <div class="container">
-    <a href="javascript:history.back()" class="back-link"><i class="fas fa-arrow-left"></i> Back</a>
+    <nav class="ll-crumbs" aria-label="Breadcrumb"><a href="javascript:history.back()"><i class="fas fa-arrow-left"></i> Back</a><a href="/listings.html"><i class="fas fa-house"></i> Listings</a><i class="fas fa-chevron-right sep"></i><span>Landlord profile</span></nav>
     <div id="root">Loading landlord…</div>
   </div>
 </div>
@@ -90,6 +116,17 @@
     window.open(button.dataset.whatsappUrl, '_blank', 'noopener,noreferrer');
   });
 
+  const initials = n => (String(n||'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('')||'?').toUpperCase();
+  const stars = r => { let h=''; for(let i=1;i<=5;i++) h+=`<i class="fa-solid fa-star${i<=Math.round(r)?'':' off'}"></i>`; return `<span class="ll-stars" aria-label="${r} out of 5">${h}</span>`; };
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('#llShare'); if (!b) return;
+    const url = location.href;
+    try { if (navigator.share) { await navigator.share({ title: document.title, url }); return; }
+      await navigator.clipboard.writeText(url); b.innerHTML = '<i class="fa-solid fa-check"></i> Link copied';
+      setTimeout(()=>{ b.innerHTML = '<i class="fa-solid fa-share-nodes"></i> Share profile'; }, 2000);
+    } catch(_){}
+  });
+
   async function load(){
     if (!id) { root.innerHTML = '<p>Missing landlord id.</p>'; return; }
     try {
@@ -107,24 +144,25 @@
       const name = esc(ll.full_name || 'Verified Landlord');
       const av = ll.selfie_url
         ? `<img class="ll-avatar" src="${esc(ll.selfie_url)}" alt="${name}" />`
-        : `<div class="ll-avatar" style="display:flex;align-items:center;justify-content:center;"><i class="fas fa-user" style="font-size:2.5rem;color:#9ca3af;"></i></div>`;
+        : `<div class="ll-avatar" aria-hidden="true">${esc(initials(ll.full_name))}</div>`;
+      const isAgency = (ll.role||ll.account_type) === 'agency';
       const phone = ll.phone || '';
       const wa = waLink(phone);
       const count = props ? props.length : 0;
       const rating = await SHF.getLandlordRating(id);
 
       root.innerHTML = `
-        <div class="ll-card">
+        <div class="ll-card"><div class="ll-cover"></div><div class="ll-inner">
           <div class="ll-head">
             ${av}
             <div style="flex:1; min-width:200px;">
               <h1 class="ll-name">${name}</h1>
-              <div style="margin-top:.4rem; display:flex; gap:.5rem; flex-wrap:wrap; align-items:center;">
-                <span class="ll-stat"><i class="fas fa-circle-check"></i> Verified Landlord</span>
-                <span class="ll-stat"><i class="fas fa-house"></i> ${count} listing${count==1?'':'s'}</span>
-                ${SHF.ratingBadge(rating.avg, rating.count)}
+              <div class="ll-badges">
+                ${isAgency ? '<span class="ll-stat agency"><i class="fa-solid fa-building-shield"></i> Verified Agency</span>' : '<span class="ll-stat ok"><i class="fa-solid fa-circle-check"></i> Verified Landlord</span>'}
+                <span class="ll-stat"><i class="fa-solid fa-house"></i> ${count} listing${count==1?'':'s'}</span>
+                ${rating.count ? `<span class="ll-stat star"><i class="fa-solid fa-star"></i> ${rating.avg.toFixed(1)} (${rating.count})</span>` : ''}
               </div>
-              ${phone ? `<div style="margin-top:.5rem; color:var(--text-muted); font-size:.95rem;"><i class="fas fa-phone"></i> ${esc(phone)}</div>` : ''}
+              ${phone ? `<div class="ll-phone"><i class="fa-solid fa-phone"></i> ${esc(phone)}</div>` : ''}
             </div>
           </div>
 
@@ -135,13 +173,11 @@
             <a class="ll-action ll-wa ${wa?'':'disabled'}" href="${wa||'#'}" ${wa ? `data-whatsapp-url="${esc(wa)}"` : ''} target="_blank" rel="noopener noreferrer">
               <i class="fab fa-whatsapp"></i> WhatsApp
             </a>
-            <a class="ll-action ll-mail" href="mailto:?subject=${encodeURIComponent('Inquiry about your listing on MakaziLink')}">
-              <i class="fas fa-envelope"></i> Email
-            </a>
+            <button type="button" id="llShare" class="ll-action ll-share"><i class="fa-solid fa-share-nodes"></i> Share profile</button>
           </div>
 
           <div class="ll-section">
-            <h3 style="margin:0 0 .25rem;">Listings by ${name}</h3>
+            <h3><span class="ll-ico"><i class="fa-solid fa-building"></i></span> Listings by ${name}</h3>
             <p style="color:var(--text-muted); margin:0;">${count} approved propert${count==1?'y':'ies'}.</p>
             <div class="ll-listings">
               ${(props||[]).map(p => {
@@ -152,35 +188,34 @@
                   ? `<img src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" />`
                   : `<div style="width:100%; aspect-ratio:4/3; background:linear-gradient(135deg,#1E3A8A,#3B82F6); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; gap:.35rem;"><i class="fas ${hasVideo?'fa-circle-play':'fa-house'}" style="font-size:1.8rem;"></i><span style="font-size:.7rem; font-weight:600; letter-spacing:.5px;">${hasVideo?'VIDEO TOUR':'NO PHOTOS'}</span></div>`;
                 return `<div class="ll-list-card" onclick="location.href='/detail.html?id=db-${p.id}'">
-                  ${media}
+                  <div class="ll-media">${media}<span class="ll-price">${SHF.formatPrice(p.price)}<small> /mo</small></span></div>
                   <div class="ll-list-body">
-                    <div style="font-weight:600; font-size:.95rem;">${esc(p.title||'Untitled')}</div>
-                    <div style="color:var(--primary); font-weight:600; margin:.25rem 0;">${SHF.formatPrice(p.price)}<small style="color:var(--text-muted); font-weight:400;"> /mo</small></div>
-                    <div style="font-size:.8rem; color:var(--text-muted);"><i class="fas fa-location-dot"></i> ${esc(loc||'—')} · 🛏 ${p.beds||0} 🚿 ${p.baths||0}</div>
-                    <div style="font-size:.75rem; color:var(--text-muted); margin-top:.35rem;"><i class="fas fa-clock"></i> Listed ${SHF.timeAgo(p.created_at)}</div>
+                    <div class="ll-title">${esc(p.title||'Untitled')}</div>
+                    <div style="font-size:.8rem; color:var(--text-muted); margin-top:.25rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><i class="fa-solid fa-location-dot"></i> ${esc(loc||'—')}</div>
+                    <div class="ll-meta"><span><i class="fa-solid fa-bed"></i> ${p.beds||0} bed${p.beds==1?'':'s'}</span><span><i class="fa-solid fa-bath"></i> ${p.baths||0} bath${p.baths==1?'':'s'}</span><span><i class="fa-regular fa-clock"></i> ${SHF.timeAgo(p.created_at)}</span></div>
                   </div>
                 </div>`;
-              }).join('') || '<div style="color:var(--text-muted); padding:1rem 0;">No active listings.</div>'}
+              }).join('') || '<div class="ll-empty" style="grid-column:1/-1"><i class="fa-regular fa-folder-open"></i> No active listings.</div>'}
 
             </div>
           </div>
 
           <div class="ll-section">
-            <h3 style="margin:0 0 .5rem;">Reviews <span style="font-weight:400; color:var(--text-muted); font-size:.9rem;">— ${rating.count ? `${rating.avg.toFixed(1)} average across ${rating.count} review${rating.count==1?'':'s'}` : 'no reviews yet'}</span></h3>
+            <h3><span class="ll-ico"><i class="fa-solid fa-star"></i></span> Reviews <span style="font-weight:400; color:var(--text-muted); font-size:.9rem;">— ${rating.count ? `${rating.avg.toFixed(1)} average across ${rating.count} review${rating.count==1?'':'s'}` : 'no reviews yet'}</span></h3>
             <div id="llReviewsList" style="display:flex; flex-direction:column; gap:.75rem;">
-              <div style="padding:1.25rem; border:1px dashed var(--border); border-radius:10px; color:var(--text-muted); text-align:center;">
-                <i class="fas fa-star" style="opacity:.4;"></i> Loading reviews…
+              <div class="ll-empty">
+                <i class="fa-regular fa-star"></i> Loading reviews…
               </div>
             </div>
           </div>
-        </div>`;
+        </div></div>`;
 
       // Populate the reviews list with every review across this landlord's properties.
       try {
         const listEl = document.getElementById('llReviewsList');
         const propIds = (props || []).map(p => p.id);
         if (!propIds.length) {
-          listEl.innerHTML = '<div style="padding:1.25rem; border:1px dashed var(--border); border-radius:10px; color:var(--text-muted); text-align:center;"><i class="fas fa-star" style="opacity:.4;"></i> No reviews yet.</div>';
+          listEl.innerHTML = '<div class="ll-empty"><i class="fa-regular fa-star"></i> No reviews yet.</div>';
         } else {
           const { data: revs } = await sb
             .from('property_reviews')
@@ -188,23 +223,23 @@
             .in('property_id', propIds)
             .order('created_at', { ascending: false });
           if (!revs || !revs.length) {
-            listEl.innerHTML = '<div style="padding:1.25rem; border:1px dashed var(--border); border-radius:10px; color:var(--text-muted); text-align:center;"><i class="fas fa-star" style="opacity:.4;"></i> No reviews yet.</div>';
+            listEl.innerHTML = '<div class="ll-empty"><i class="fa-regular fa-star"></i> No reviews yet.</div>';
           } else {
             const titleById = Object.fromEntries((props || []).map(p => [p.id, p.title]));
             listEl.innerHTML = revs.map(r => {
               const rn = esc((r.profiles && r.profiles.full_name) || 'Renter');
               const av = r.profiles && r.profiles.selfie_url
-                ? `<img src="${esc(r.profiles.selfie_url)}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;" />`
-                : `<div style="width:36px;height:36px;border-radius:50%;background:#e5e7eb;display:flex;align-items:center;justify-content:center;"><i class="fas fa-user" style="color:#9ca3af;"></i></div>`;
+                ? `<img class="ll-rev-av" src="${esc(r.profiles.selfie_url)}" alt="" />`
+                : `<div class="ll-rev-av">${esc(initials(r.profiles && r.profiles.full_name || 'R'))}</div>`;
               const when = new Date(r.created_at).toLocaleDateString();
-              return `<div style="padding:.85rem 1rem; border:1px solid var(--border); border-radius:10px; background:var(--surface);">
+              return `<div class="ll-rev">
                 <div style="display:flex; gap:.6rem; align-items:center;">
                   ${av}
                   <div style="flex:1;">
                     <div style="font-weight:600;">${rn}</div>
                     <div style="font-size:.78rem; color:var(--text-muted);">${esc(titleById[r.property_id]||'Listing')} · ${when}</div>
                   </div>
-                  <div style="color:#F59E0B; font-weight:600;">${SHF.starString(r.rating)} <span style="color:var(--text);">${r.rating}</span></div>
+                  <div style="display:flex; gap:.4rem; align-items:center; font-weight:600;">${stars(r.rating)} <span>${r.rating}</span></div>
                 </div>
                 ${r.comment ? `<div style="margin-top:.5rem; color:var(--text); font-size:.92rem;">${esc(r.comment)}</div>` : ''}
               </div>`;
