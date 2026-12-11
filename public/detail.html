@@ -224,6 +224,27 @@
             .rm-chip-money{background:color-mix(in oklab,var(--positive) 14%,transparent); color:var(--positive);}
             .rm-habit{display:flex; align-items:center; gap:.4rem; background:var(--bg) !important; border:1px solid var(--border); border-radius:12px !important; padding:.55rem .7rem !important; font-size:.8rem;}
             .rm-habit i{color:var(--primary); width:1rem; text-align:center;}
+            .rmf input,.rmf textarea{border:1px solid var(--border) !important; box-shadow:none !important; transition:border-color .2s, box-shadow .2s; font:inherit;}
+            .rmf input:focus,.rmf textarea:focus{outline:none; border-color:var(--primary) !important; box-shadow:0 0 0 4px color-mix(in oklab, var(--primary) 18%, transparent) !important;}
+            .rmf label{color:var(--text);}
+            .rmf-sel{position:relative;}
+            .rmf-btn{width:100%; display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.6rem 1rem; border:1px solid var(--border); border-radius:999px; background:var(--bg); color:var(--text); font:inherit; font-size:.92rem; cursor:pointer; text-align:left; transition:border-color .2s, box-shadow .2s;}
+            .rmf-btn span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+            .rmf-btn .rmf-ph{color:var(--text-muted);}
+            .rmf-btn i{font-size:.75rem; color:var(--text-muted); transition:transform .2s;}
+            .rmf-btn:hover{border-color:color-mix(in oklab, var(--primary) 50%, var(--border));}
+            .rmf-sel.open .rmf-btn,.rmf-btn:focus-visible{outline:none; border-color:var(--primary); box-shadow:0 0 0 4px color-mix(in oklab, var(--primary) 18%, transparent);}
+            .rmf-sel.open .rmf-btn i{transform:rotate(180deg); color:var(--primary);}
+            .rmf-menu{display:none; position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:20; margin:0; padding:.35rem; list-style:none; background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:0 18px 40px -12px rgba(15,23,42,.35); max-height:220px; overflow-y:auto;}
+            .rmf-sel.up .rmf-menu{top:auto; bottom:calc(100% + 6px);}
+            .rmf-sel.open .rmf-menu{display:block; animation:rmfIn .16s ease-out;}
+            @keyframes rmfIn{from{opacity:0; transform:translateY(-4px);}to{opacity:1; transform:none;}}
+            .rmf-menu li{display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.55rem .8rem; border-radius:10px; cursor:pointer; font-size:.9rem; color:var(--text);}
+            .rmf-menu li:hover,.rmf-menu li:focus{outline:none; background:color-mix(in oklab, var(--primary) 10%, transparent);}
+            .rmf-menu li i{font-size:.75rem; color:var(--primary); opacity:0;}
+            .rmf-menu li.on{font-weight:600; color:var(--primary);}
+            .rmf-menu li.on i{opacity:1;}
+            @media (max-width:480px){ .rmf-grid{grid-template-columns:1fr !important;} .rmf{padding:1.15rem !important;} }
             .rm-habits{display:flex !important; flex-wrap:wrap; gap:.45rem;}
             .rm-habit{border-radius:999px !important; padding:.4rem .8rem !important; white-space:nowrap; word-break:normal; overflow-wrap:normal; flex:0 0 auto;}
             .rm-summary,.rm-name{overflow-wrap:normal; word-break:normal;}
@@ -747,6 +768,52 @@
           openRoommateModal(session.user.id);
         });
 
+        function enhanceRmSelects(root){
+          root.querySelectorAll('select').forEach(sel => {
+            const wrap = document.createElement('div'); wrap.className = 'rmf-sel';
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'rmf-btn';
+            btn.setAttribute('aria-haspopup','listbox'); btn.setAttribute('aria-expanded','false');
+            const lbl = sel.previousElementSibling; if (lbl && lbl.tagName === 'LABEL') { const t = lbl.textContent.trim(); btn.setAttribute('aria-label', t); }
+            const menu = document.createElement('ul'); menu.className = 'rmf-menu'; menu.setAttribute('role','listbox');
+            const mb = sel.style.marginBottom; sel.style.display = 'none';
+            if (mb) wrap.style.marginBottom = mb;
+            sel.parentNode.insertBefore(wrap, sel); wrap.append(sel, btn, menu);
+            const paint = () => {
+              const o = sel.options[sel.selectedIndex];
+              btn.innerHTML = `<span class="${sel.value ? '' : 'rmf-ph'}">${escapeHtml(o ? o.text : 'Select…')}</span><i class="fa-solid fa-chevron-down"></i>`;
+              menu.innerHTML = '';
+              [...sel.options].forEach(op => {
+                if (!op.value && op.text.startsWith('Select')) return;
+                const li = document.createElement('li'); li.setAttribute('role','option'); li.tabIndex = -1;
+                const on = op.value === sel.value && sel.value !== '';
+                li.className = on ? 'on' : ''; li.setAttribute('aria-selected', on);
+                li.innerHTML = `<span>${escapeHtml(op.text)}</span><i class="fa-solid fa-check"></i>`;
+                li.addEventListener('click', () => { sel.value = op.value; sel.dispatchEvent(new Event('change')); paint(); shut(); btn.focus(); });
+                li.addEventListener('keydown', e => {
+                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); li.click(); }
+                  else if (e.key === 'ArrowDown') { e.preventDefault(); (li.nextElementSibling||li).focus(); }
+                  else if (e.key === 'ArrowUp') { e.preventDefault(); (li.previousElementSibling||li).focus(); }
+                  else if (e.key === 'Escape') { shut(); btn.focus(); }
+                });
+                menu.appendChild(li);
+              });
+            };
+            const shut = () => { wrap.classList.remove('open','up'); btn.setAttribute('aria-expanded','false'); };
+            btn.addEventListener('click', () => {
+              const was = wrap.classList.contains('open');
+              root.querySelectorAll('.rmf-sel.open').forEach(w => w.classList.remove('open','up'));
+              if (was) { btn.setAttribute('aria-expanded','false'); return; }
+              const card = root.querySelector('.rmf'); const r = btn.getBoundingClientRect(); const cr = card.getBoundingClientRect();
+              if (cr.bottom - r.bottom < 200 && r.top - cr.top > 200) wrap.classList.add('up');
+              wrap.classList.add('open'); btn.setAttribute('aria-expanded','true');
+              (menu.querySelector('li.on') || menu.firstElementChild)?.focus();
+            });
+            btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown') { e.preventDefault(); if (!wrap.classList.contains('open')) btn.click(); } });
+            paint();
+          });
+          root.addEventListener('click', e => { if (!e.target.closest('.rmf-sel')) root.querySelectorAll('.rmf-sel.open').forEach(w => { w.classList.remove('open','up'); w.querySelector('.rmf-btn').setAttribute('aria-expanded','false'); }); });
+        }
+
         async function openRoommateModal(userId){
           // Prefill from existing profile
           const { data: prof } = await sb.from('profiles')
@@ -757,7 +824,7 @@
           const pillFieldStyle = "width:100%; padding:.6rem 1rem; border:1px solid var(--border); border-radius:9999px; background:var(--bg); color:var(--text); box-shadow:inset 0 1px 0 rgba(255,255,255,.5); appearance:none; -webkit-appearance:none;";
           const pillTextareaStyle = "width:100%; padding:.7rem 1rem; border:1px solid rgba(148,163,184,.6); border-radius:20px; background:var(--bg); color:var(--text); resize:vertical; font-family:inherit;";
           overlay.innerHTML = `
-            <div style="background:var(--surface,#fff); border-radius:20px; padding:1.5rem; max-width:520px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,.35); max-height:92vh; overflow-y:auto;">
+            <div class="rmf" style="background:var(--surface,#fff); border-radius:24px; padding:1.5rem; max-width:540px; border:1px solid var(--border); width:100%; box-shadow:0 20px 60px rgba(0,0,0,.35); max-height:92vh; overflow-y:auto;">
               <h3 style="margin:0 0 .25rem; display:flex; align-items:center; gap:.5rem;"><span class="rm-ico"><i class="fa-solid fa-user-plus"></i></span> <span data-i18n>Find a Roommate</span></h3>
               <p style="margin:0 0 1rem; color:var(--text-muted); font-size:.88rem;">Set your preferences. Your phone is saved privately to your profile and is <strong>never shown</strong> to other students — it's only shared when both of you accept a connect request.</p>
 
@@ -767,7 +834,7 @@
               <label style="display:block; font-weight:600; font-size:.85rem; margin-bottom:.35rem;"><span data-i18n>Phone</span> <small style="color:var(--text-muted); font-weight:400;" data-i18n>— private, saved to your profile only</small></label>
               <input id="rm_phone" type="tel" placeholder="+255…" value="${escapeHtml(prof?.phone||'')}" style="${pillFieldStyle} margin-bottom:.85rem;" />
 
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-bottom:.85rem;">
+              <div class="rmf-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-bottom:.85rem;">
                 <div>
                   <label style="display:block; font-weight:600; font-size:.85rem; margin-bottom:.35rem;" data-i18n>Your University Course / Major</label>
                   <input id="rm_course" type="text" placeholder="e.g., BSc Business Information Technology" style="${pillFieldStyle}" />
@@ -784,7 +851,7 @@
                 </div>
               </div>
 
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-bottom:.85rem;">
+              <div class="rmf-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-bottom:.85rem;">
                 <div>
                   <label style="display:block; font-weight:600; font-size:.85rem; margin-bottom:.35rem;" data-i18n>Your Gender</label>
                   <select id="rm_gender" style="${pillFieldStyle}">
@@ -803,7 +870,7 @@
                 </div>
               </div>
 
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-bottom:.85rem;">
+              <div class="rmf-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-bottom:.85rem;">
                 <div>
                   <label style="display:block; font-weight:600; font-size:.85rem; margin-bottom:.35rem;" data-i18n>Number of Roommates Needed</label>
                   <select id="rm_count" style="${pillFieldStyle}">
@@ -858,6 +925,7 @@
               </div>
             </div>`;
           document.body.appendChild(overlay);
+          enhanceRmSelects(overlay);
           const close = () => overlay.remove();
           overlay.querySelector('#rm_cancel').addEventListener('click', close);
           overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
