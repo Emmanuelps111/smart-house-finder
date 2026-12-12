@@ -611,3 +611,9 @@ button:focus-visible, a:focus-visible, .btn:focus-visible, [role="button"]:focus
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
 .bg-slideshow { display: none; }
+
+/* Shared ratings remain legible on both profile and listing surfaces. */
+.rating-badge { background:color-mix(in oklab,#F59E0B 14%,var(--surface)); color:#92400E; border:1px solid color-mix(in oklab,#F59E0B 28%,var(--border)); font-weight:600; gap:.35rem; }
+.rating-badge .rating-count { opacity:.75; font-weight:500; }
+.rating-badge-empty { background:var(--bg); color:var(--text-muted); border-color:var(--border); }
+[data-theme="dark"] .rating-badge:not(.rating-badge-empty) { color:#FBBF24; }

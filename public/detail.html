@@ -3,16 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<script>
-  (function(){
-    try {
-      if (!JSON.parse(localStorage.getItem('shf-user') || 'null')) {
-        var next = encodeURIComponent(location.pathname + location.search);
-        location.replace('/login.html?next=' + next);
-      }
-    } catch(e){ location.replace('/login.html'); }
-  })();
-</script>
+
 <title>Listing Details — MakaziLink</title>
 <meta name="description" content="View full details, photos and location for this rental property." />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
@@ -402,7 +393,7 @@
     if (l.isDb && l.landlord_id) {
       try {
         const sb = await window.SHFCloud.ready;
-        const { data: ll } = await sb.rpc('get_landlord_public', { _landlord_id: l.landlord_id });
+        const { data: ll } = await sb.rpc('get_listing_landlord_public', { _landlord_id: l.landlord_id });
         const row = Array.isArray(ll) && ll[0];
         if (row) {
           const name = escapeHtml(row.full_name || 'Verified Landlord');
@@ -416,7 +407,7 @@
             ${av}
             <div>
               <div style="font-weight:600;">${name} <i class="fas fa-arrow-right" style="font-size:.7rem; color:var(--primary); margin-left:.25rem;"></i></div>
-              <div style="font-size:.85rem; color:var(--text-muted);"><i class="fas fa-circle-check" style="color:var(--primary);"></i> Verified Landlord · ${row.property_count||0} listing${row.property_count==1?'':'s'}</div>
+              <div style="font-size:.85rem; color:var(--text-muted);"><i class="fas fa-circle-check" style="color:var(--primary);"></i> ${row.account_type === 'agency' ? 'Verified Agency' : 'Verified Landlord'} · ${row.property_count||0} listing${row.property_count==1?'':'s'}</div>
               <div style="margin-top:.35rem;">${SHF.ratingBadge(rating.avg, rating.count)}</div>
             </div>`;
         }
@@ -476,6 +467,7 @@
 
     // === Roommate Requests ===
     (async function initRoommates(){
+      if (!_u || _u.role !== 'student') return;
       const propertyKey = String(l.id);
       const listEl = document.getElementById('roommateList');
       const btn = document.getElementById('findRoommateBtn');
@@ -1016,16 +1008,12 @@
         }
 
         async function refresh(){
-          const { data, error } = await sb
-            .from('property_reviews')
-            .select('id, reviewer_id, rating, comment, created_at, updated_at, profiles:reviewer_id ( full_name, selfie_url )')
-            .eq('property_id', l.dbId)
-            .order('created_at', { ascending:false });
+          const { data, error } = await SHF.loadPropertyReviews([l.dbId]);
           if (error){ listEl.innerHTML = '<div style="color:var(--text-muted); font-size:.9rem;">Could not load reviews.</div>'; return; }
           const rows = data || [];
           if (rows.length){
             const avg = rows.reduce((s,r)=>s+r.rating,0)/rows.length;
-            summaryEl.innerHTML = `<strong style="color:#facc15;">${starString(Math.round(avg))}</strong> <span style="color:var(--text);">${avg.toFixed(1)}</span> · ${rows.length} review${rows.length>1?'s':''}`;
+            summaryEl.innerHTML = `${SHF.ratingBadge(avg, rows.length)} · ${rows.length} review${rows.length>1?'s':''}`;
           } else {
             summaryEl.textContent = 'No reviews yet.';
           }

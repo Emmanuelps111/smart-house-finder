@@ -586,6 +586,17 @@ export type Database = {
           selfie_url: string
         }[]
       }
+      get_listing_landlord_public: {
+        Args: { _landlord_id: string }
+        Returns: {
+          account_type: string
+          full_name: string
+          id: string
+          phone: string
+          property_count: number
+          selfie_url: string
+        }[]
+      }
       get_roommate_sender_public: {
         Args: { _sender: string }
         Returns: {
@@ -618,6 +629,20 @@ export type Database = {
           full_name: string
           id: string
           phone: string
+        }[]
+      }
+      list_property_reviews_public: {
+        Args: { _property_ids: string[] }
+        Returns: {
+          comment: string
+          created_at: string
+          id: string
+          property_id: string
+          rating: number
+          reviewer_avatar: string
+          reviewer_id: string
+          reviewer_name: string
+          updated_at: string
         }[]
       }
       mark_all_notifications_read: {

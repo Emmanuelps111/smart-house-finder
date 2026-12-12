@@ -3,16 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<script>
-  (function(){
-    try {
-      if (!JSON.parse(localStorage.getItem('shf-user') || 'null')) {
-        var next = encodeURIComponent(location.pathname + location.search);
-        location.replace('/login.html?next=' + next);
-      }
-    } catch(e){ location.replace('/login.html'); }
-  })();
-</script>
+
 <title>Landlord Profile — MakaziLink</title>
 <meta name="description" content="View landlord profile, listings and contact options." />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
@@ -27,9 +18,10 @@
   .ll-card { background:var(--surface); border:1px solid var(--border); border-radius:22px; overflow:hidden; box-shadow:0 18px 40px -24px rgba(15,23,42,.35); }
   .ll-cover { height:110px; background:radial-gradient(circle at 20% 20%, color-mix(in oklab, var(--primary) 55%, transparent), transparent 60%), linear-gradient(135deg, #1E3A8A, #3B82F6 60%, #06B6D4); }
   .ll-inner { padding:0 2rem 2rem; }
+  .ll-head > div:not(.ll-avatar) { padding-top:60px; }
   .ll-head { display:flex; gap:1.25rem; align-items:flex-end; flex-wrap:wrap; margin-top:-48px; }
   .ll-avatar { width:104px; height:104px; border-radius:50%; object-fit:cover; border:4px solid var(--surface); box-shadow:0 8px 20px -8px rgba(0,0,0,.35); background:linear-gradient(135deg,#6366F1,#3B82F6); color:#fff; display:flex; align-items:center; justify-content:center; font:700 2.1rem Poppins,sans-serif; flex-shrink:0; }
-  .ll-name { margin:0; font-size:1.6rem; }
+  .ll-name { overflow-wrap:break-word; margin:0; font-size:1.6rem; }
   .ll-badges { margin-top:.5rem; display:flex; gap:.45rem; flex-wrap:wrap; align-items:center; }
   .ll-stat { display:inline-flex; gap:.4rem; align-items:center; background:color-mix(in oklab, var(--primary) 12%, transparent); color:var(--primary); padding:.3rem .75rem; border-radius:999px; font-size:.8rem; font-weight:600; white-space:nowrap; }
   .ll-stat.ok { background:color-mix(in oklab, #10B981 15%, transparent); color:#059669; }
@@ -49,7 +41,7 @@
   .ll-section { margin-top:2.25rem; }
   .ll-section h3 { margin:0 0 .25rem; display:flex; align-items:center; gap:.55rem; }
   .ll-ico { width:32px; height:32px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; background:color-mix(in oklab, var(--primary) 12%, transparent); color:var(--primary); font-size:.9rem; }
-  .ll-listings { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:1rem; margin-top:1rem; }
+  .ll-listings { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr)); gap:1rem; margin-top:1rem; }
   .ll-list-card { border:1px solid var(--border); border-radius:18px; overflow:hidden; background:var(--surface); cursor:pointer; transition:transform .2s, box-shadow .2s, border-color .2s; }
   .ll-list-card:hover { transform:translateY(-3px); border-color:color-mix(in oklab, var(--primary) 45%, var(--border)); box-shadow:0 14px 30px -16px color-mix(in oklab, var(--primary) 60%, transparent); }
   .ll-media { position:relative; }
@@ -65,7 +57,7 @@
   .ll-rev-av { width:40px; height:40px; border-radius:50%; object-fit:cover; flex-shrink:0; background:linear-gradient(135deg,#F59E0B,#EF4444); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; }
   .ll-stars { color:#F59E0B; font-size:.85rem; display:inline-flex; gap:2px; align-items:center; }
   .ll-stars .off { color:var(--border); }
-  @media (max-width:560px){ .ll-inner{padding:0 1.1rem 1.5rem;} .ll-head{flex-direction:column; align-items:flex-start;} .ll-name{font-size:1.35rem;} }
+  @media (max-width:560px){ .ll-inner{padding:0 1.1rem 1.5rem;} .ll-head{flex-direction:column; align-items:flex-start;} .ll-head > div:not(.ll-avatar){padding-top:0;} .ll-name{font-size:1.35rem;} }
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3661788889705570"
      crossorigin="anonymous"></script>
@@ -131,13 +123,14 @@
     if (!id) { root.innerHTML = '<p>Missing landlord id.</p>'; return; }
     try {
       const sb = await window.SHFCloud.ready;
-      const [{ data: llRows }, { data: props }] = await Promise.all([
-        sb.rpc('get_landlord_public', { _landlord_id: id }),
+      const [{ data: llRows, error: landlordError }, { data: props, error: propertiesError }] = await Promise.all([
+        sb.rpc('get_listing_landlord_public', { _landlord_id: id }),
         sb.from('properties')
-          .select('id, title, price, image_urls, city, neighbourhood, beds, baths, status, created_at')
+          .select('id, title, price, image_urls, video_url, city, neighbourhood, beds, baths, status, created_at')
           .eq('landlord_id', id).eq('status','approved')
           .order('created_at', { ascending:false })
       ]);
+      if (landlordError || propertiesError) throw landlordError || propertiesError;
       const ll = Array.isArray(llRows) && llRows[0];
       if (!ll) { root.innerHTML = '<p>Landlord not found.</p>'; return; }
 
@@ -149,7 +142,8 @@
       const phone = ll.phone || '';
       const wa = waLink(phone);
       const count = props ? props.length : 0;
-      const rating = await SHF.getLandlordRating(id);
+      const reviews = await SHF.loadPropertyReviews((props || []).map(p => p.id));
+      const rating = reviews.error ? {avg:0,count:0} : SHF.summarizeReviews(reviews.data);
 
       root.innerHTML = `
         <div class="ll-card"><div class="ll-cover"></div><div class="ll-inner">
@@ -175,6 +169,7 @@
             </a>
             <button type="button" id="llShare" class="ll-action ll-share"><i class="fa-solid fa-share-nodes"></i> Share profile</button>
           </div>
+          ${!phone ? `<p style="color:var(--text-muted);font-size:.85rem;margin-top:.75rem;"><a href="/login.html?next=${encodeURIComponent(location.pathname + location.search)}">Sign in</a> to view contact details. You can browse this profile without an account.</p>` : ''}
 
           <div class="ll-section">
             <h3><span class="ll-ico"><i class="fa-solid fa-building"></i></span> Listings by ${name}</h3>
@@ -187,21 +182,21 @@
                 const media = img
                   ? `<img src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" />`
                   : `<div style="width:100%; aspect-ratio:4/3; background:linear-gradient(135deg,#1E3A8A,#3B82F6); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; gap:.35rem;"><i class="fas ${hasVideo?'fa-circle-play':'fa-house'}" style="font-size:1.8rem;"></i><span style="font-size:.7rem; font-weight:600; letter-spacing:.5px;">${hasVideo?'VIDEO TOUR':'NO PHOTOS'}</span></div>`;
-                return `<div class="ll-list-card" onclick="location.href='/detail.html?id=db-${p.id}'">
+                return `<a class="ll-list-card" href="/detail.html?id=db-${p.id}" style="color:inherit;text-decoration:none;">
                   <div class="ll-media">${media}<span class="ll-price">${SHF.formatPrice(p.price)}<small> /mo</small></span></div>
                   <div class="ll-list-body">
                     <div class="ll-title">${esc(p.title||'Untitled')}</div>
                     <div style="font-size:.8rem; color:var(--text-muted); margin-top:.25rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><i class="fa-solid fa-location-dot"></i> ${esc(loc||'—')}</div>
                     <div class="ll-meta"><span><i class="fa-solid fa-bed"></i> ${p.beds||0} bed${p.beds==1?'':'s'}</span><span><i class="fa-solid fa-bath"></i> ${p.baths||0} bath${p.baths==1?'':'s'}</span><span><i class="fa-regular fa-clock"></i> ${SHF.timeAgo(p.created_at)}</span></div>
                   </div>
-                </div>`;
+                </a>`;
               }).join('') || '<div class="ll-empty" style="grid-column:1/-1"><i class="fa-regular fa-folder-open"></i> No active listings.</div>'}
 
             </div>
           </div>
 
           <div class="ll-section">
-            <h3><span class="ll-ico"><i class="fa-solid fa-star"></i></span> Reviews <span style="font-weight:400; color:var(--text-muted); font-size:.9rem;">— ${rating.count ? `${rating.avg.toFixed(1)} average across ${rating.count} review${rating.count==1?'':'s'}` : 'no reviews yet'}</span></h3>
+            <h3><span class="ll-ico"><i class="fa-solid fa-star"></i></span> Reviews <span style="font-weight:400; color:var(--text-muted); font-size:.9rem;">— ${reviews.error ? 'reviews unavailable' : rating.count ? `${rating.avg.toFixed(1)} average across ${rating.count} review${rating.count==1?'':'s'}` : 'no reviews yet'}</span></h3>
             <div id="llReviewsList" style="display:flex; flex-direction:column; gap:.75rem;">
               <div class="ll-empty">
                 <i class="fa-regular fa-star"></i> Loading reviews…
@@ -217,11 +212,11 @@
         if (!propIds.length) {
           listEl.innerHTML = '<div class="ll-empty"><i class="fa-regular fa-star"></i> No reviews yet.</div>';
         } else {
-          const { data: revs } = await sb
-            .from('property_reviews')
-            .select('id, rating, comment, created_at, property_id, profiles:reviewer_id ( full_name, selfie_url )')
-            .in('property_id', propIds)
-            .order('created_at', { ascending: false });
+          const revs = reviews.data;
+          if (reviews.error) {
+            listEl.innerHTML = '<div class="ll-empty">Could not load reviews. Please refresh to try again.</div>';
+            return;
+          }
           if (!revs || !revs.length) {
             listEl.innerHTML = '<div class="ll-empty"><i class="fa-regular fa-star"></i> No reviews yet.</div>';
           } else {
@@ -246,7 +241,7 @@
             }).join('');
           }
         }
-      } catch (e) { console.warn('reviews list', e); }
+      } catch (e) { document.getElementById('llReviewsList').textContent = 'Could not load reviews. Please refresh to try again.'; console.warn('reviews list', e); }
 
     } catch (e) {
       console.error(e);

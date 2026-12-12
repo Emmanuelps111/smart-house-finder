@@ -116,22 +116,31 @@ window.SHF.starString = function (rating, max) {
   return '★'.repeat(r) + '☆'.repeat(Math.max(0, max - r));
 };
 
-window.SHF.ratingBadge = function (avg, count) {
-  if (!count) return `<span class="badge" style="background:#F3F4F6;color:#6B7280;border:none;"><i class="far fa-star"></i> No ratings yet</span>`;
-  return `<span class="badge" style="background:#FEF3C7;color:#92400E;border:none;font-weight:600;"><span style="color:#F59E0B;">${window.SHF.starString(avg)}</span> ${Number(avg).toFixed(1)} <span style="opacity:.7;font-weight:500;">(${count})</span></span>`;
+// Public review projection excludes private profile data and masks other users' IDs.
+window.SHF.loadPropertyReviews = async function (propertyIds) {
+  if (!propertyIds.length) return { data: [], error: null };
+  try {
+    const sb = await window.SHFCloud.ready;
+    const result = await sb.rpc('list_property_reviews_public', { _property_ids: propertyIds });
+    return { error: result.error, data: (result.data || []).map(r => ({ ...r, profiles: { full_name: r.reviewer_name, selfie_url: r.reviewer_avatar } })) };
+  } catch (error) { return { data: [], error }; }
 };
-
+window.SHF.summarizeReviews = function (rows) {
+  const valid = rows.filter(r => Number.isFinite(Number(r.rating)) && Number(r.rating) >= 1 && Number(r.rating) <= 5);
+  return { avg: valid.length ? valid.reduce((sum, r) => sum + Number(r.rating), 0) / valid.length : 0, count: valid.length };
+};
+window.SHF.ratingBadge = function (avg, count) {
+  if (!count) return '<span class="badge rating-badge rating-badge-empty"><i class="fa-regular fa-star" aria-hidden="true"></i> No ratings yet</span>';
+  return `<span class="badge rating-badge"><i class="fa-solid fa-star" aria-hidden="true"></i> ${Number(avg).toFixed(1)} <span class="rating-count">(${Number(count)})</span></span>`;
+};
 window.SHF.getLandlordRating = async function (landlordId) {
   try {
     if (!landlordId || !window.SHFCloud) return { avg: 0, count: 0 };
     const sb = await window.SHFCloud.ready;
-    const { data: props } = await sb.from('properties').select('id').eq('landlord_id', landlordId);
-    if (!props || !props.length) return { avg: 0, count: 0 };
-    const ids = props.map(p => p.id);
-    const { data: revs, error } = await sb.from('property_reviews').select('rating').in('property_id', ids);
-    if (error || !revs || !revs.length) return { avg: 0, count: 0 };
-    const sum = revs.reduce((s, r) => s + (Number(r.rating) || 0), 0);
-    return { avg: sum / revs.length, count: revs.length };
+    const { data: props, error } = await sb.from('properties').select('id').eq('landlord_id', landlordId).eq('status', 'approved');
+    if (error) return { avg: 0, count: 0 };
+    const reviews = await window.SHF.loadPropertyReviews((props || []).map(p => p.id));
+    return reviews.error ? { avg: 0, count: 0 } : window.SHF.summarizeReviews(reviews.data);
   } catch (e) { return { avg: 0, count: 0 }; }
 };
 
