@@ -442,7 +442,7 @@
   }
 
 
-  // ============ Verification flow (OCR + retry) ============
+  // ============ ID document submission (admin review) ============
   async function uploadVerifFile(sb, uid, file, prefix) {
     if (!file) return null;
     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
@@ -512,28 +512,14 @@
     card.innerHTML = `
       <div style="text-align:center; padding:1.5rem 0;">
         <div style="display:inline-flex; width:84px; height:84px; border-radius:50%; background:linear-gradient(135deg,#3B82F6,#8b5cf6); align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(59,130,246,.35);">
-          <i class="fas fa-id-card" style="font-size:2.2rem; color:white;"></i>
+          <i class="fas fa-cloud-arrow-up" style="font-size:2.2rem; color:white;"></i>
         </div>
-        <h2 style="margin-top:1rem;">Verifying your ID…</h2>
-        <p style="color:#6b7280;">Reading your document with AI and comparing it to what you entered.</p>
-        <div id="vSteps" style="max-width:320px; margin:1rem auto 0; text-align:left; font-size:.9rem;">
-          <div data-step="upload"><i class="fas fa-spinner fa-spin" style="color:#3B82F6;"></i> Uploading your document…</div>
-          <div data-step="ocr" style="opacity:.45; margin-top:.4rem;"><i class="far fa-circle"></i> Extracting text from the image</div>
-          <div data-step="match" style="opacity:.45; margin-top:.4rem;"><i class="far fa-circle"></i> Matching against your details</div>
-        </div>
+        <h2 style="margin-top:1rem;">Submitting your documents…</h2>
+        <p style="color:#6b7280;">Uploading securely for our team to review.</p>
       </div>`;
-    const tick = (key) => {
-      const el = document.querySelector(`#vSteps [data-step="${key}"]`);
-      if (el) el.innerHTML = `<i class="fas fa-circle-check" style="color:#10b981;"></i> ` + (el.textContent || '').trim();
-    };
-    const start = (key) => {
-      const el = document.querySelector(`#vSteps [data-step="${key}"]`);
-      if (el) { el.style.opacity = '1'; el.innerHTML = `<i class="fas fa-spinner fa-spin" style="color:#3B82F6;"></i> ` + (el.textContent || '').trim(); }
-    };
     const idFront = ctx.files.idFront;
     const idBack = ctx.files.idBack;
     const selfieFile = ctx.files.selfie;
-
 
     if (!idFront) {
       renderVerifResult(ctx, { error: 'No ID image found. Please re-upload your document.', errorType: 'missing_file' });
@@ -549,66 +535,29 @@
       renderVerifResult(ctx, { error: 'We could not upload your ID image. Check your connection and re-upload.', errorType: 'upload_failed' });
       return;
     }
-    tick('upload'); start('ocr');
-
-    const payload = {
-      role, id_front_url: idFrontUrl, id_back_url: idBackUrl || undefined,
-      selfie_url: selfieUrl || undefined, expected_name: name,
-    };
-    if (role === 'landlord') {
-      payload.expected_nid = landlordMeta.national_id;
-      payload.expected_dob = document.getElementById('ll-dob')?.value || landlordMeta.dob;
-    } else {
-      payload.expected_regno = studentMeta.student_reg_no;
-      payload.expected_university = studentMeta.university;
-    }
 
     let result;
     try {
       const r = await fetch('/api/verify-id', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ role, id_front_url: idFrontUrl, id_back_url: idBackUrl || undefined }),
       });
       result = await r.json();
     } catch (e) {
-      result = { error: 'Verification service is unreachable. Check your internet connection and try again.', errorType: 'network' };
+      result = { error: 'Our server could not be reached. Check your internet connection and try again.', errorType: 'network' };
     }
-    tick('ocr'); tick('match');
-    ctx.expected = {
-      name,
-      id_number: role === 'landlord' ? landlordMeta.national_id : studentMeta.student_reg_no,
-      dob: role === 'landlord' ? (document.getElementById('ll-dob')?.value || landlordMeta.dob) : null,
-      institution: role === 'student' ? studentMeta.university : null,
-    };
     renderVerifResult(ctx, result);
-  }
-
-  function fieldRow(label, expected, detected, ok) {
-    const color = ok ? '#10b981' : '#ef4444';
-    const bg = ok ? 'rgba(16,185,129,.08)' : 'rgba(239,68,68,.08)';
-    const icon = ok ? 'circle-check' : 'circle-xmark';
-    return `
-      <div style="background:${bg}; border:1px solid ${color}33; border-radius:10px; padding:.7rem .85rem; margin-bottom:.5rem;">
-        <div style="display:flex; align-items:center; gap:.5rem; font-weight:600; color:${color};">
-          <i class="fas fa-${icon}"></i> ${label} ${ok ? 'matches' : "doesn't match"}
-        </div>
-        <div style="font-size:.85rem; margin-top:.35rem; display:grid; grid-template-columns:auto 1fr; gap:.2rem .6rem;">
-          <span style="color:#6b7280;">You entered:</span><span><strong>${expected || '—'}</strong></span>
-          <span style="color:#6b7280;">Read from ID:</span><span><strong>${detected || '—'}</strong></span>
-        </div>
-      </div>`;
   }
 
   function renderVerifResult(ctx, result) {
     const card = document.querySelector('.auth-card');
-    const isStudent = ctx.role === 'student';
 
     if (result.error) {
       const reasons = {
-        network: 'Your device could not reach our verification server. This usually means your internet dropped briefly.',
+        network: 'Your device could not reach our server. This usually means your internet dropped briefly.',
         upload_failed: "We couldn't upload your photo to secure storage. The file may be too large or the connection unstable.",
-        missing_file: "We didn't receive an ID image to verify.",
+        missing_file: "We didn't receive an ID image.",
       };
       const why = reasons[result.errorType] || result.error;
       card.innerHTML = `
@@ -616,14 +565,12 @@
           <div style="display:inline-flex; width:78px; height:78px; border-radius:50%; background:linear-gradient(135deg,#f59e0b,#ef4444); align-items:center; justify-content:center;">
             <i class="fas fa-triangle-exclamation" style="font-size:2rem; color:white;"></i>
           </div>
-          <h2 style="margin-top:.75rem;">We couldn't complete verification</h2>
+          <h2 style="margin-top:.75rem;">We couldn't submit your documents</h2>
           <div style="background:rgba(239,68,68,.08); border-left:3px solid #ef4444; padding:.75rem 1rem; border-radius:8px; text-align:left; margin:1rem 0; font-size:.9rem;">
-            <div style="font-weight:600; margin-bottom:.25rem;">Reason</div>
             <div style="color:#374151;">${why}</div>
           </div>
-          <p style="font-size:.85rem; color:#6b7280;">You can start the sign-up again with fresh photos.</p>
-          <button id="vBackSignup" class="btn btn-primary" style="margin-top:1rem; width:100%; justify-content:center;"><i class="fas fa-rotate-right"></i> Try again — back to sign up</button>
-          <button id="vRetryNow" class="btn btn-outline" style="margin-top:.5rem; width:100%; justify-content:center;">Retry with the same photos</button>
+          <button id="vRetryNow" class="btn btn-primary" style="margin-top:.5rem; width:100%; justify-content:center;"><i class="fas fa-rotate-right"></i> Try again</button>
+          <button id="vBackSignup" class="btn btn-outline" style="margin-top:.5rem; width:100%; justify-content:center;">Back to sign up</button>
         </div>`;
       document.getElementById('vBackSignup').onclick = async () => {
         try { await ctx.sb.auth.signOut(); } catch(_){}
@@ -633,105 +580,18 @@
       return;
     }
 
-    const passed = result.status === 'approved';
-    const attempts = result.attempts || 0;
-    const max = result.max_attempts || 3;
-    const outOfTries = !passed && attempts >= max;
-    const rules = Array.isArray(result.rules) ? result.rules : [];
-    const detected = result.detected || {};
-    const expected = ctx.expected || {};
-
-    const headerIcon = passed ? 'circle-check' : (outOfTries ? 'hourglass-half' : 'circle-exclamation');
-    const headerGrad = passed ? 'linear-gradient(135deg,#10b981,#059669)'
-      : (outOfTries ? 'linear-gradient(135deg,#f59e0b,#d97706)' : 'linear-gradient(135deg,#ef4444,#b91c1c)');
-    const headerText = passed
-      ? 'You are verified! 🎉'
-      : (outOfTries ? 'Sent to admin for review' : `Some details don't match (attempt ${attempts}/${max})`);
-
-    const nameRule = rules.find(r => /name/i.test(r.name));
-    const idRule = rules.find(r => /nida|registration|id number/i.test(r.name));
-    const dobRule = rules.find(r => /birth|dob/i.test(r.name));
-    const instRule = rules.find(r => /institution|university/i.test(r.name));
-
-    let comparisonHtml = '';
-    comparisonHtml += fieldRow('Full name', expected.name, detected.detected_name, nameRule ? nameRule.passed : true);
-    comparisonHtml += fieldRow(isStudent ? 'Registration number' : 'NIDA number', expected.id_number, detected.detected_id_number, idRule ? idRule.passed : true);
-    if (isStudent) comparisonHtml += fieldRow('Institution', expected.institution, detected.detected_institution, instRule ? instRule.passed : true);
-    else comparisonHtml += fieldRow('Date of birth', expected.dob, detected.detected_dob, dobRule ? dobRule.passed : true);
-
-    const named = [nameRule, idRule, dobRule, instRule].filter(Boolean);
-    const otherRules = rules.filter(r => !named.includes(r));
-    const otherHtml = otherRules.length ? `
-      <div style="margin-top:.5rem;">
-        <div style="font-weight:600; font-size:.85rem; margin-bottom:.4rem; color:#374151;">Other checks</div>
-        ${otherRules.map(r => `
-          <div style="display:flex; gap:.5rem; align-items:flex-start; padding:.4rem .6rem; font-size:.82rem;">
-            <i class="fas fa-${r.passed?'circle-check':'circle-xmark'}" style="color:${r.passed?'#10b981':'#ef4444'}; margin-top:.15rem;"></i>
-            <div><strong>${r.name}.</strong> <span style="color:#6b7280;">${r.reason || ''}</span></div>
-          </div>`).join('')}
-      </div>` : '';
-
-    let actionsHtml;
-    if (passed) {
-      actionsHtml = `<a href="/login.html" class="btn btn-primary" style="margin-top:1rem; width:100%; justify-content:center;">Sign in and browse listings</a>`;
-    } else if (outOfTries) {
-      actionsHtml = `
-        <p style="font-size:.9rem; color:#6b7280; margin:.75rem 0;">An admin will review your submission within 24–48 hours. You can sign in and browse listings now — posting/contacting unlocks once approved.</p>
-        <a href="/login.html" class="btn btn-primary" style="width:100%; justify-content:center;">Continue to sign in</a>`;
-    } else {
-      const failedNames = rules.filter(r => !r.passed).map(r => r.name).join(', ');
-      actionsHtml = `
-        <div style="margin-top:1rem; padding:1rem; border:1px dashed #3B82F6; border-radius:10px; background:rgba(59,130,246,.04);">
-          <div style="font-weight:600; margin-bottom:.25rem;">How to fix this</div>
-          <div style="font-size:.85rem; color:#374151; margin-bottom:.6rem;">
-            ${failedNames ? `Make sure <strong>${failedNames}</strong> on the document matches what you entered. ` : ''}
-            Re-upload a sharper, well-lit photo where every line is readable. Avoid glare and crop tightly to the card.
-          </div>
-          ${isStudent
-            ? `<input type="file" accept="image/*" id="reStudentId" />`
-            : `<div style="font-size:.85rem; margin-bottom:.3rem;">National ID (front, optional back):</div>
-               <input type="file" accept="image/*,.pdf" id="reNid" multiple style="margin-bottom:.5rem;" />
-               <div style="font-size:.85rem; margin:.4rem 0 .3rem;">Selfie holding the ID:</div>
-               <input type="file" accept="image/*" id="reSelfie" />`}
-          <button id="vRetry" class="btn btn-primary" style="margin-top:.75rem; width:100%; justify-content:center;"><i class="fas fa-rotate-right"></i> Retry verification (${max - attempts} ${max - attempts === 1 ? 'try' : 'tries'} left)</button>
-          <button id="vBackSignup2" class="btn btn-outline" style="margin-top:.5rem; width:100%; justify-content:center;">Edit my details — back to sign up</button>
-        </div>`;
-    }
-
+    const approved = result.status === 'approved';
     card.innerHTML = `
-      <div style="text-align:center;">
-        <div style="display:inline-flex; width:78px; height:78px; border-radius:50%; background:${headerGrad}; align-items:center; justify-content:center; margin-bottom:.5rem;">
-          <i class="fas fa-${headerIcon}" style="font-size:2rem; color:white;"></i>
+      <div style="text-align:center; padding:1rem 0;">
+        <div style="display:inline-flex; width:78px; height:78px; border-radius:50%; background:${approved ? 'linear-gradient(135deg,#10b981,#059669)' : 'linear-gradient(135deg,#3B82F6,#8b5cf6)'}; align-items:center; justify-content:center; margin-bottom:.5rem;">
+          <i class="fas fa-${approved ? 'circle-check' : 'hourglass-half'}" style="font-size:2rem; color:white;"></i>
         </div>
-        <h2 style="margin:.25rem 0;">${headerText}</h2>
-        <p style="color:#6b7280; font-size:.9rem; margin:0 0 1rem;">${result.message || ''}</p>
-      </div>
-      <div style="margin-top:.25rem;">
-        <div style="font-weight:600; margin-bottom:.5rem; font-size:.95rem;">Side-by-side comparison</div>
-        ${comparisonHtml}
-        <div style="font-size:.78rem; color:#6b7280; margin-top:.25rem;">OCR confidence: <strong>${result.confidence ?? '—'}%</strong></div>
-        ${otherHtml}
-      </div>
-      ${actionsHtml}
-    `;
-
-    const retryBtn = document.getElementById('vRetry');
-    if (retryBtn) {
-      retryBtn.onclick = () => {
-        const replacement = {};
-        if (isStudent) replacement.studentId = document.getElementById('reStudentId')?.files[0];
-        else {
-          replacement.nidFiles = document.getElementById('reNid')?.files;
-          replacement.selfie = document.getElementById('reSelfie')?.files[0];
-        }
-        runVerification(ctx, replacement);
-      };
-    }
-    const backBtn = document.getElementById('vBackSignup2');
-    if (backBtn) backBtn.onclick = async () => {
-      try { await ctx.sb.auth.signOut(); } catch(_){}
-      location.href = '/login.html';
-    };
+        <h2 style="margin:.25rem 0;">${approved ? 'You are verified' : 'Documents received'}</h2>
+        <p style="color:#6b7280; font-size:.92rem; max-width:26rem; margin:.5rem auto 1rem;">${approved
+          ? 'Your account is already verified.'
+          : 'Our team will review your ID within 24–48 hours. You can sign in and browse listings now — the rest unlocks once you are approved.'}</p>
+        <a href="/login.html" class="btn btn-primary" style="width:100%; justify-content:center;">Continue to sign in</a>
+      </div>`;
   }
 
 

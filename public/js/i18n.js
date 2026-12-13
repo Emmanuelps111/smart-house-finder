@@ -172,15 +172,11 @@
     'Sign in and browse listings': 'Ingia na vinjari matangazo',
     'Browse listings while you wait': 'Vinjari matangazo ukisubiri',
 
-    // ── ID / OCR verification ───────────────────────────────────────────
+    // ── ID verification ───────────────────────────────────────────
     'Identity verification': 'Uthibitisho wa utambulisho',
-    'Verifying your ID…': 'Inathibitisha kitambulisho chako…',
     'Uploading your document…': 'Inapakia hati yako…',
-    'Extracting text from the image': 'Inatoa maandishi kutoka kwenye picha',
-    'Reading your document with AI and comparing it to what you entered.': 'Inasoma hati yako kwa AI na kulinganisha na ulichoingiza.',
-    'Matching against your details': 'Inalinganisha na maelezo yako',
-    'OCR confidence:': 'Uhakika wa OCR:',
-    'Read from ID:': 'Kilichosomwa kwenye kitambulisho:',
+    'Submitting your documents…': 'Inatuma hati zako…',
+    'Documents received': 'Hati zimepokelewa',
     'You entered:': 'Ulichoingiza:',
     'Numbers': 'Nambari',
     'Other checks': 'Ukaguzi mwingine',

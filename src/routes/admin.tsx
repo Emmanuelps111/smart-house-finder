@@ -77,8 +77,6 @@ type Profile = {
   created_at: string;
   updated_at: string;
   verification_status?: "pending" | "approved" | "rejected" | null;
-  ocr_attempts?: number | null;
-  ocr_data?: Record<string, unknown> | null;
   nid_front_url?: string | null;
   nid_back_url?: string | null;
   university?: string | null;
@@ -395,7 +393,7 @@ function AdminPage() {
   const pending = allProperties.filter((p) => p.status === "pending");
   const pendingVerifications = profiles.filter(
     (u) => u.verification_status === "pending" &&
-      (u.nid_front_url || u.student_id_url || u.ocr_data || u.university)
+      (u.nid_front_url || u.student_id_url || u.university)
   );
 
   return (
@@ -482,7 +480,6 @@ function AdminPage() {
                   <div className="space-y-3">
                     {pendingVerifications.map((u) => {
                       const roles = displayRoles(rolesByUser[u.id], u.role);
-                      const ocr = u.ocr_data as { confidence?: number; detected_name?: string; detected_nid?: string; reasoning?: string } | null;
                       return (
                         <div key={u.id} className="flex items-start gap-4 p-3 border border-border rounded-2xl bg-muted/30">
                           {u.selfie_url ? <img src={u.selfie_url} alt="" className="w-16 h-16 rounded-full object-cover ring-2 ring-border" /> : <div className="w-16 h-16 rounded-full bg-muted" />}
@@ -492,11 +489,6 @@ function AdminPage() {
                               {u.phone && <span className="inline-flex items-center gap-1"><Phone className="size-3" aria-hidden="true" />{u.phone} · </span>}{u.national_id && <>NID: <span className="font-mono">{u.national_id}</span></>}
                             </div>
                             {u.university && <div className="text-xs mt-1 flex items-center gap-1"><GraduationCap className="size-3.5 text-brand" aria-hidden="true" />{u.university} · Reg #: {u.student_reg_no}</div>}
-                            {ocr && (
-                              <div className="text-xs mt-1 text-muted-foreground">
-                                OCR ({u.ocr_attempts ?? 0} attempts) confidence: <strong>{ocr.confidence ?? "?"}%</strong>. Detected: {ocr.detected_name ?? "?"} / {ocr.detected_nid ?? "?"}
-                              </div>
-                            )}
                           </div>
                           <div className="flex gap-2">
                             <Button size="sm" variant="outline" className="rounded-full active:scale-95" onClick={() => setSelectedUser(u)}>Review</Button>
@@ -916,13 +908,9 @@ function AdminPage() {
                       "bg-amber-500"
                     }>{selectedUser.verification_status ?? "pending"}</Badge>
                   </Field>
-                  <Field label="OCR attempts">{selectedUser.ocr_attempts ?? 0} / 3</Field>
                   {selectedUser.university && <Field label="University">{selectedUser.university}</Field>}
                   {selectedUser.student_reg_no && <Field label="Reg #">{selectedUser.student_reg_no}</Field>}
                 </div>
-                {selectedUser.ocr_data && (
-                  <pre className="text-xs bg-muted/50 border border-border rounded-xl p-3 overflow-auto max-h-40">{JSON.stringify(selectedUser.ocr_data, null, 2)}</pre>
-                )}
                 <div className="grid grid-cols-3 gap-2">
                   {selectedUser.nid_front_url && <a href={selectedUser.nid_front_url} target="_blank" rel="noreferrer"><img src={selectedUser.nid_front_url} alt="NID front" className="w-full aspect-video object-cover rounded-xl border border-border" /><div className="text-xs text-center mt-1">NID front</div></a>}
                   {selectedUser.nid_back_url && <a href={selectedUser.nid_back_url} target="_blank" rel="noreferrer"><img src={selectedUser.nid_back_url} alt="NID back" className="w-full aspect-video object-cover rounded-xl border border-border" /><div className="text-xs text-center mt-1">NID back</div></a>}

@@ -74,7 +74,7 @@ function askForStudentId(sb, uid) {
     const role = roles && roles.length ? roles[0].role : null;
 
     // First-time student confirmations: auto-approve profile + persist metadata.
-    // Guarded to student role so landlords still go through OCR verification.
+    // Guarded to student role so landlords still go through admin ID review.
     if (role === 'student') {
       try {
         const { data: prof } = await sb.from('profiles')
