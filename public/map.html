@@ -110,10 +110,20 @@
     const pts = [];
     list.forEach(l => {
       if (l.lat == null || l.lng == null) return;
-      const img = l.img ? `<img class="pp-img" src="${escapeHtml(l.img)}" alt="" loading="lazy" />` : '';
+      const img = l.img ? `<img class="pp-img" src="${escapeHtml(l.img)}" alt="" loading="lazy" />` : (l.video_url ? `<img class="pp-img" data-pp-poster="${escapeHtml(l.video_url)}" alt="" style="background:#0f172a;" />` : '');
       const m = L.marker([l.lat, l.lng], { icon: pinIcon(l, String(l.id) === String(activeId)) }).addTo(map)
         .bindPopup(`${img}<div class="pp-body"><strong>${escapeHtml(l.title)}</strong>${SHF.formatPrice(l.price)}/month<br/><span style="color:#64748b">${escapeHtml(l.neighborhood || l.city)}</span><br/><a class="pp-btn" href="/detail.html?id=${escapeHtml(l.id)}">View details →</a></div>`);
       m._l = l;
+      m.on('popupopen', e => {
+        const el = e.popup.getElement()?.querySelector('img[data-pp-poster]');
+        if (!el) return;
+        const u = el.getAttribute('data-pp-poster');
+        SHF.capturePoster(u).then(d => {
+          el.removeAttribute('data-pp-poster'); el.src = d;
+          const c = m.getPopup().getContent();
+          if (typeof c === 'string') m.setPopupContent(c.replace(/data-pp-poster="[^"]*"/, 'src="' + d + '"'));
+        }).catch(() => {});
+      });
       m.on('click', () => setActive(String(l.id), true));
       markers[l.id] = m;
       pts.push([l.lat, l.lng]);
