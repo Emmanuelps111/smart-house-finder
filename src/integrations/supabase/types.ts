@@ -389,6 +389,66 @@ export type Database = {
           },
         ]
       }
+      property_rooms: {
+        Row: {
+          amenities: string[]
+          available_from: string | null
+          created_at: string
+          deposit_months: number | null
+          gender_preference: string
+          id: string
+          image_urls: string[]
+          occupancy: string
+          price: number
+          property_id: string
+          room_name: string
+          room_type: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amenities?: string[]
+          available_from?: string | null
+          created_at?: string
+          deposit_months?: number | null
+          gender_preference?: string
+          id?: string
+          image_urls?: string[]
+          occupancy?: string
+          price: number
+          property_id: string
+          room_name: string
+          room_type?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          amenities?: string[]
+          available_from?: string | null
+          created_at?: string
+          deposit_months?: number | null
+          gender_preference?: string
+          id?: string
+          image_urls?: string[]
+          occupancy?: string
+          price?: number
+          property_id?: string
+          room_name?: string
+          room_type?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_rooms_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       roommate_requests: {
         Row: {
           created_at: string
@@ -509,6 +569,7 @@ export type Database = {
           property_id: string
           renter_id: string
           responded_at: string | null
+          room_id: string | null
           seen: boolean
           updated_at: string
         }
@@ -523,6 +584,7 @@ export type Database = {
           property_id: string
           renter_id: string
           responded_at?: string | null
+          room_id?: string | null
           seen?: boolean
           updated_at?: string
         }
@@ -536,6 +598,7 @@ export type Database = {
           property_id?: string
           renter_id?: string
           responded_at?: string | null
+          room_id?: string | null
           seen?: boolean
           updated_at?: string
         }
@@ -559,6 +622,13 @@ export type Database = {
             columns: ["renter_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "viewing_requests_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "property_rooms"
             referencedColumns: ["id"]
           },
         ]
